@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:#eef2f1;--card:#fff;--ink:#17322f;--mute:#5d716e;--line:#d3dedb;--acc:#1f7a6d;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10201e;--card:#19302d;--ink:#e4efec;--mute:#99afab;--line:#2c4743;--acc:#5cc2b0;--on:#08201c}}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.6 sans-serif}
+form{display:flex;gap:8px}input,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:10px 14px}
+input{flex:1;min-width:0}button.p{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.m{color:var(--mute);font-size:14px}.a,.e{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:8px;white-space:pre-wrap}.e b{display:block;font-size:14px}
+.f{display:flex;justify-content:space-between;gap:8px;margin-top:12px}.f button{font-size:13px;padding:6px 12px}
+</style>
+<form id="f"><input id="q" placeholder="내 일정에 대해 물어보세요" autocomplete="off" enterkeyhint="search" autofocus><button class="p" id="go">검색</button></form>
+<div id="out"><p class="m">예: 치과 언제 갔지? / 다음 회식 언제야? / 이번 달 약속 알려줘</p></div>
+<div class="f"><button id="app">MY DAYS 열기</button><span class="m" id="st"></span></div>
+<script src="cal.js"></script>
+<script>
+const $=s=>document.querySelector(s),TODAY=new Date().toLocaleDateString('sv'),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const waits={};let waitNo=0,busy=false;
+window.aiPickDone=(id,ok,t)=>{const w=waits[id];delete waits[id];if(w)ok?w.ok(t):w.no(t)};
+window.render=()=>{};window.back=()=>false;
+const ask=(input)=>new Promise((ok,no)=>{const id='c'+(++waitNo);waits[id]={ok,no};Android.aiThink('cal',id,input)});
+const say=t=>$('#out').innerHTML='<p class="m">'+esc(t)+'</p>';
+const near=k=>Math.abs(Date.parse(k)-Date.parse(TODAY));
+function label(k){const n=Math.round((Date.parse(k)-Date.parse(TODAY))/864e5);return k+' ('+new Date(k+'T00:00').toLocaleDateString('ko-KR',{weekday:'short'})+') '+(n?n>0?n+'일 뒤':-n+'일 전':'오늘')}
+// events with a word of the question first, then the ones closest to today, as many as fit
+function lines(cal,q){const words=q.split(/\s+/).map(w=>w.replace(/(으로|에서|에|은|는|이|가|을|를|도)$/,'')).filter(w=>w.length>1&&!/^(언제|어디|다음|마지막|이번|지난|일정|알려|있어|갔지)/.test(w));
+let out='';for(const x of Object.entries(cal).map(([k,a])=>{const t=a.join(' / ');return{k,t,hit:words.filter(w=>t.includes(w)).length}}).sort((a,b)=>b.hit-a.hit||near(a.k)-near(b.k))){const l=x.k+': '+x.t+'\n';if(out.length+l.length>60000)break;out+=l}return out}
+function consent(){try{if(localStorage.getItem('calOk1')=='1'||localStorage.getItem('memOk1')=='1')return true}catch(e){}
+if(!confirm('답하기 위해 캘린더 일정과 질문을 OpenAI로 보내요. API 요금이 나가요. 계속할까요?'))return false;try{localStorage.setItem('calOk1','1')}catch(e){}return true}
+// plain lookups (a word, a date, next or last) are answered here for free; null means the AI is needed
+const DAY=864e5,iso=t=>new Date(t).toISOString().slice(0,10),T=Date.parse(TODAY);
+const HARD=/(^|\s)ai(\s|$)|몇|횟수|비교|보다|왜|가장|제일|자주|평균|합계|총|요약|정리|분석|추천|어땠|어때|얼마|간격|마다|사이|겹|빈 |비는|한가|바쁜|바빴|같이|누구|누가|어디|무슨 요일/i;
+function period(q){const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7),mon=T-((new Date(T).getUTCDay()+6)%7)*DAY,month=(yy,mm)=>[iso(Date.UTC(yy,mm-1,1)),iso(Date.UTC(yy,mm,0))];
+let from='0000',to='9999',found=false,m2;const set=(a,b)=>{from=a;to=b;found=true},take=re=>{const x=q.match(re);if(x)q=q.replace(re,' ');return x};
+if(m2=take(/(이번|다음|지난|저번)\s*주(?!말)(에|의)?/)){const s=mon+(m2[1]=='다음'?7:m2[1]=='이번'?0:-7)*DAY;set(iso(s),iso(s+6*DAY))}
+else if(m2=take(/(이번|다음|지난|저번)\s*달(에|의)?/))set(...month(y,m+(m2[1]=='다음'?1:m2[1]=='이번'?0:-1)));
+else if(m2=take(/(오늘|내일|모레|어제)(은|는|의)?/)){const k=iso(T+{오늘:0,내일:1,모레:2,어제:-1}[m2[1]]*DAY);set(k,k)}
+const yr=take(/(\d{4})\s*년(에|의|도)?/),rel=take(/(올해|작년|지난해|재작년|내년)(에|의)?/),Y=yr?+yr[1]:rel?y+{올해:0,작년:-1,지난해:-1,재작년:-2,내년:1}[rel[1]]:0;
+const md=take(/(\d{1,2})\s*월\s*(?:(\d{1,2})\s*일)?(에|의)?/);
+let md0='';if(md&&!Y){md0='-'+String(+md[1]).padStart(2,'0')+(md[2]?'-'+String(+md[2]).padStart(2,'0'):'-');found=true}else if(md){const yy=Y,mm=+md[1];if(md[2]){const k=iso(Date.UTC(yy,mm-1,+md[2]));set(k,k)}else set(...month(yy,mm))}else if(Y)set(Y+'-01-01',Y+'-12-31');
+return{q,from,to,found,md:md0}}
+const FILLER=/^(언제|언제야|언제지|언제였지|언제였어|언제였더라|일정|일정들|약속|약속들|스케줄|날|날짜|거|것|게|뭐|뭐야|뭐지|뭐가|있어|있나|있지|있니|있었지|있었어|였지|알려|알려줘|보여|보여줘|찾아|찾아줘|말해줘|해줘|좀|내|나|우리|간|갔지|갔어|갔었지|갔었어|갔더라|갔던|갔었던|가는|가지|가|가야|했지|했어|했었지|했던|하지|하는|한|해|본|봤지|봤어|받은|받았지|만났지|만났어|먹었지|남았지|남았어|남아|며칠|다음|다음번|다음에|앞으로|예정|예정된|마지막|마지막으로|최근|최근에|지난번|지난번에|저번|저번에|전에|야|이야|지)$/;
+function free(cal,q){if(HARD.test(q))return null;const next=/다음|앞으로|예정|남았|남아/.test(q.replace(/다음\s*(주|달)/g,'')),
+past=!next&&/마지막|최근|지난\s*번|저번|갔|했|였|봤|받|만났|먹었/.test(q),p=period(q.replace(/[?!.,~]/g,' '));
+const words=p.q.split(/\s+/).filter(w=>w&&!FILLER.test(w)).map(w=>w.replace(/(으로|에서|한테|이랑|에|은|는|이|가|을|를|도|랑|와|과)$/,m=>w.length-m.length>1?'':m)).filter(w=>!FILLER.test(w));
+if(!words.length&&!p.found&&!next)return null;
+const all=Object.entries(cal).flatMap(([k,a])=>a.map(s=>[k,s])),hit=all.filter(([,s])=>words.every(w=>s.toLowerCase().includes(w.toLowerCase())));
+if(words.length&&!hit.length)return null;
+let list=hit.filter(([k])=>k>=p.from&&k<=p.to&&(!p.md||k.slice(4).startsWith(p.md)));const name=words.join(' ')||'일정';
+if(next)list=list.filter(([k])=>k>=TODAY).sort((a,b)=>a[0].localeCompare(b[0]));
+else if(past&&!p.found)list=list.filter(([k])=>k<=TODAY).sort((a,b)=>b[0].localeCompare(a[0]));
+else if(p.md)list.sort((a,b)=>near(a[0])-near(b[0]));
+else if(p.found)list.sort((a,b)=>a[0].localeCompare(b[0]));
+else list.sort((a,b)=>near(a[0])-near(b[0]));
+const what=words.length?'‘'+name+'’ 일정':'일정';
+const say1=k=>label(k)+(/뒤$/.test(label(k))?'예요.':'이에요.');
+const answer=!list.length?(p.found?'그 기간에는 ':next?'앞으로 ':'지난 ')+what+'이 없어요.':next?'다음 '+what+'은 '+say1(list[0][0]):past&&!p.found?'마지막 '+what+'은 '+say1(list[0][0]):what+' '+list.length+'개를 찾았어요.';
+return{answer,found:list.slice(0,p.found?60:next||past?5:20)}}
+function show(answer,found,how){$('#out').innerHTML='<div class="a">'+esc(answer)+'</div>'+found.map(([k,s])=>'<div class="e"><b>'+label(k)+'</b>'+esc(s)+'</div>').join('')+'<p class="m">'+how+(naverErr?'<br>캘린더를 새로 읽지 못해 이전에 읽은 내용을 썼어요.':'')+'</p>'}
+async function search(q){q=q.trim();if(!q||busy)return;busy=true;$('#q').blur();try{say(naverOn()?'⏳ 캘린더를 읽는 중…':'⏳ 찾는 중…');await Promise.race([naverSync(),new Promise(r=>setTimeout(r,20000))]);
+const cal=await calGet();if(!Object.keys(cal).length)return say(naverErr||'저장된 일정이 없어요. MY DAYS 설정에서 네이버 캘린더를 연결해 주세요.');
+const f=free(cal,q);if(f)return show(f.answer,f.found,'📱 휴대폰에서 바로 찾았어요 (무료)');
+if(!Android.aiHasKey())return say('이 질문은 AI가 필요해요. MY DAYS 설정(⚙)의 ‘AI 설정’에서 API 키를 먼저 넣어주세요.');if(!consent())return say('AI를 쓰지 않았어요. 일정에 적힌 단어나 날짜로 물으면 무료로 찾아요.');
+say('⏳ AI가 살펴보는 중…');const t=await ask('오늘: '+TODAY+'\n질문: '+q+'\n\n[일정]\n'+lines(cal,q)),answer=[],found=[],seen=new Set();
+for(const l of t.split('\n')){const m=l.match(/^\W*(\d{4}-\d\d-\d\d)\s*\|\s*(.+)/);if(m){if(cal[m[1]]&&!seen.has(m[1]+m[2])){seen.add(m[1]+m[2]);found.push([m[1],m[2].trim()])}}else if(l.trim())answer.push(l.replace(/^\s*답\s*[|:]\s*/,'').trim())}
+show(answer.join('\n')||'이 일정들을 찾았어요.',found,'✨ AI가 답했어요')}
+catch(e){say(typeof e=='string'?e:'답하지 못했어요. 다시 눌러 주세요.')}finally{busy=false}}
+$('#f').onsubmit=e=>{e.preventDefault();search($('#q').value)};$('#app').onclick=()=>Android.openApp();
+setTimeout(()=>$('#q').focus(),300);
+</script></html>

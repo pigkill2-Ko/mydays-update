@@ -1,0 +1,979 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>그날의 기억</title>
+<meta name="claude:search" content="달력에서 날짜를 골라 사진 일기를 보고 쓰는 일기장 앱 시안. 사진 갤러리, 이동 경로 예시, 추억을 음악과 함께 감상하는 화면이 있다.">
+<style>
+:root{color-scheme:light;--bg:#eef2f1;--card:#fff;--ink:#17322f;--mute:#5d716e;--line:#d3dedb;--acc:#1f7a6d;--on:#fff;--sun:#f2b84b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10201e;--card:#19302d;--ink:#e4efec;--mute:#99afab;--line:#2c4743;--acc:#5cc2b0;--on:#08201c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10201e;--card:#19302d;--ink:#e4efec;--mute:#99afab;--line:#2c4743;--acc:#5cc2b0;--on:#08201c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Gowun Dodum",sans-serif}
+main{max-width:480px;margin:auto;padding:16px 14px 90px}h1,h2{margin:0 0 8px;font-family:"Gowun Batang",serif}h1{font-size:24px}h2{font-size:19px}
+button,input,textarea{font:inherit;color:inherit}button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+.p{background:var(--acc);color:var(--on);border-color:var(--acc)}input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.g{display:grid;gap:4px}.cal{grid-template-columns:repeat(7,1fr);text-align:center}
+.d{aspect-ratio:3/4;padding:2px;border-radius:8px;font-size:12px;position:relative;overflow:hidden;background:var(--card)}.d .ph{position:absolute;inset:0;font-size:18px}.d b{position:relative;background:var(--card);border-radius:6px;padding:0 4px}.d.s{outline:3px solid var(--acc)}.d.w:after{content:"";position:absolute;bottom:3px;left:40%;width:20%;height:4px;background:var(--sun);border-radius:4px}.hd{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:8px}.hd h2{color:var(--ink);margin:2px 0 6px}.hd span{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px;margin-right:5px}nav button{font-size:14px;padding:8px;white-space:nowrap}.mm .y{background:#2e9e5b;color:#fff}.mm .n{background:#f49a94;color:#3a1210}.yr{grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}.mm{display:block;padding:5px;font-size:12px}.mm.s{outline:3px solid var(--acc)}.mm span{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}.mm i{aspect-ratio:1;border-radius:2px}
+.ph{display:flex;align-items:center;justify-content:center;background:var(--c,#9bb) center/cover;border-radius:8px;width:100%;aspect-ratio:1;font-size:30px;border:0;padding:0}
+.big{aspect-ratio:4/3;font-size:72px}.th{grid-template-columns:repeat(5,1fr);margin:6px 0 12px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.box{background:var(--card);border-radius:12px;padding:10px;text-align:center;height:104px;overflow:hidden}.box>svg{width:100%;height:100%}
+.q{border-left:4px solid var(--sun);padding-left:10px;font-family:"Gowun Batang",serif}.m{color:var(--mute);font-size:13px}
+.card{width:100%;display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:8px}.card .ph{width:52px;flex:none;font-size:22px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+</style><style>button,.d,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:active,.d:active{filter:brightness(.9)}html.boot body>*{visibility:hidden}</style><script>(function(){var m={};window.PH=function(d){var c=m[d],t=Date.now();if(c&&t-c[1]<20000)return c[0];var j=window.Android.photos(d);if(j!='null')m[d]=[j,t];return j};var drop=function(){m={}};addEventListener('focus',drop);document.addEventListener('visibilitychange',drop)})();window.booting=true;document.documentElement.classList.add('boot');setTimeout(function(){if(!window.booting)return;window.booting=false;try{render()}catch(e){}document.documentElement.classList.remove('boot')},5000)</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" media="print" onload="this.media='all'"></head><body><main id="app"></main>
+<nav><button onclick="go('cal')">달력</button><button onclick="go('year')">전체 달력</button><button onclick="go('mo')">감상의 모먼트</button><button onclick="go('srch')">검색</button><button class="p" onclick="go('edit',TODAY)">일기 쓰기</button></nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=(e,c)=>({e,c});
+let days={};
+let view='cal',sel=new Date().toLocaleDateString('sv'),ym=[+sel.slice(0,4),+sel.slice(5,7)-1],db,timer,ac;
+const bg=p=>p.u?`--c:url(${p.u})`:`--c:${p.c}`;
+const pic=(p,cl='',at='')=>`<button class="ph ${cl}" style="${bg(p)}" ${at}>${p.u?'':p.e}</button>`;
+const cover=d=>d.ph[d.cover||0];
+const route='<svg viewBox="0 0 100 70"><path d="M10 58 C25 20,40 65,55 35 S80 40,90 12" fill="none" stroke="var(--acc)" stroke-width="3"/><circle cx="10" cy="58" r="4" fill="var(--sun)"/><circle cx="55" cy="35" r="4" fill="var(--sun)"/><circle cx="90" cy="12" r="4" fill="var(--sun)"/></svg>';
+function save(k){if(db)try{db.transaction('d','readwrite').objectStore('d').put(days[k],k)}catch(e){alertMsg()}}
+function alertMsg(){$('#app').insertAdjacentHTML('afterbegin','<p>저장하지 못했어요. 새로고침하면 사라질 수 있어요.</p>')}
+function go(v,k){clearInterval(timer);if(ac){ac.close();ac=null}view=v;if(k)sel=k;render();scrollTo(0,0)}
+function pick(k){sel=k;render();$('#half')?.scrollIntoView({block:'nearest'})}
+const TODAY=new Date().toLocaleDateString('sv'),K=(y,m,i)=>`${y}-${String(m+1).padStart(2,0)}-${String(i).padStart(2,0)}`;
+const st=k=>{const x=days[k];return x&&(x.text||x.title)?'y':k>TODAY?'':'n'};
+function yr(n){ym=[ym[0]+n,ym[1]];render()}
+function mo(m){ym=[ym[0],m];go('cal')}
+function mon(n){const d=new Date(ym[0],ym[1]+n);ym=[d.getFullYear(),d.getMonth()];render()}
+function note(y,v){days['y'+y]={...days['y'+y],note:v,ph:[]};save('y'+y)}
+function yearTop(y,sm){let h=`<input aria-label="이 해의 큰 일" placeholder="이 해의 큰 일을 적어두세요" value="${esc(days['y'+y]?.note)}" onchange="note(${y},this.value)"><div class="m">초록은 일기를 쓴 날, 선홍색은 안 쓴 날</div><div class="g yr">`;
+for(let m=0;m<12;m++){h+=`<button class="mm ${m==sm?'s':''}" onclick="mo(${m})">${m+1}월<span>${'<i></i>'.repeat(new Date(y,m,1).getDay())}`;for(let i=1;i<=new Date(y,m+1,0).getDate();i++)h+=`<i class="${st(K(y,m,i))}"></i>`;h+='</span></button>'}
+return h+'</div>'}
+function render(){const a=$('#app'),d=days[sel];
+if(view=='cal'){const[y,m]=ym;let h=`<div class="row"><button onclick="mon(-1)" aria-label="이전 달">‹</button><h1>${y}년 ${m+1}월</h1><button onclick="mon(1)" aria-label="다음 달">›</button></div><div class="g cal">${[...'일월화수목금토'].map(x=>`<span class="m">${x}</span>`).join('')}${'<span></span>'.repeat(new Date(y,m,1).getDay())}`;
+for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=`${y}-${String(m+1).padStart(2,0)}-${String(i).padStart(2,0)}`,x=days[k],c=x&&x.ph[0]&&cover(x);h+=`<button class="d ${k==sel?'s':''} ${x&&x.text?'w':''}" onclick="pick('${k}')">${c?`<span class="ph" style="${bg(c)}">${c.u?'':c.e}</span>`:''}<b>${i}</b></button>`}
+h+=`</div><section id="half" style="margin-top:14px"><h2>${sel} ${esc(d?.title)}</h2>`;
+h+=d?`<p style="white-space:pre-wrap">${esc(d.text||(d.ph[0]?'아직 일기가 없는 날이에요.':''))}</p>${d.w?`<div class="m">${d.w}</div>`:''}${d.line?`<p class="q">${esc(d.line)}</p>`:''}<div class="row" style="justify-content:flex-end"><button class="p" onclick="go('full')">일기 보기</button><button onclick="addFromDay()">그날 사진</button></div>`:'<p class="m">기록이 없어요. 아래 ‘일기 쓰기’로 남겨보세요.</p>';a.innerHTML=h+'</section>'}
+if(view=='year')a.innerHTML=`<div class="row"><button onclick="yr(-1)" aria-label="이전 해">‹</button><h1>${ym[0]}년</h1><button onclick="yr(1)" aria-label="다음 해">›</button></div>${yearTop(ym[0],ym[1])}`;
+if(view=='full'){const d=days[sel]||{ph:[]};a.innerHTML=`<h1>${esc(d.title||'일기 없는 날')}</h1><p class="m">${sel}</p>${d.ph[0]?pic(cover(d),'big'):''}<div class="g th">${d.ph.map((p,i)=>pic(p,'',`onclick="days[sel].cover=${i};save(sel);render()"`)).join('')}</div><div class="g two"><button class="box" onclick="go('map')" aria-label="이동 경로 보기">${route}</button><div class="box"><div style="font-size:30px">${d.w||'–'}</div><span class="m">날씨</span></div></div><p>${esc(d.text||'아직 일기가 없어요.')}</p>${d.line?`<p class="q">${esc(d.line)}</p>`:''}<button onclick="go('edit')">일기 수정</button>`}
+if(view=='gal')a.innerHTML=`<h2>${sel} 사진</h2><p class="m">누른 사진이 달력의 대표 사진이 돼요.</p><div class="g three">${d.ph.map((p,i)=>pic(p,'',`onclick="days[sel].cover=${i};save(sel);go('cal')"`)).join('')}</div>`;
+if(view=='map')a.innerHTML=`<h2>${sel} 이동 경로</h2><p class="m">예시 그림이에요. 실제 지도와 GPS는 다음 단계에서 연결해요.</p><div style="height:340px">${route}</div><button onclick="go('full')">일기로 돌아가기</button>`;
+if(view=='mo'){const rec=[];a.innerHTML=`<h1>어떤 순간으로 돌아가 볼까요?</h1><input id="s" placeholder="예: 수영장, 가족, 여행"><div class="row"><button class="p" onclick="aiFind($('#s').value)">AI검색</button><button onclick="play('')">뜻밖의 추억</button></div><br>`+rec.map(([t,q])=>{const x=find(q)[0];return x?`<button class="card" onclick="play('${q}')"><span class="ph" style="${bg(cover(x[1]))}">${cover(x[1]).u?'':cover(x[1]).e}</span><span>${t}<br><span class="m">${find(q).length}일의 추억</span></span></button>`:''}).join('')}
+if(view=='edit')edit(a,d);if(view=='set')a.innerHTML='<h2>설정</h2>'}
+const status=d=>d&&(d.text||d.title)?(d.draft?'작성 중':'작성 완료'):'미작성';
+function edit(a,d){const n=d?.ph.length||0,dt=new Date(sel+'T00:00');a.innerHTML=`<div class="hd"><div>${dt.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase()} · ${dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}).toUpperCase()}</div><h2>${dt.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}</h2><span>사진 ${n}장</span>${d?.w?`<span>${d.w}</span>`:''}<span id="st">${status(d)}</span></div><div class="g th">${(d?.ph||[]).map(p=>pic(p)).join('')}</div><input id="t" placeholder="제목" value="${esc(d?.title)}" oninput="window.type()"><textarea id="x" rows="10" placeholder="자유롭게 적어보세요" oninput="window.type()">${esc(d?.text)}</textarea><p><button class="p" onclick="put()">작성 완료</button></p><input id="l" placeholder="한 줄 평 (비워두면 AI가 써줘요)" value="${esc(d?.line)}" oninput="window.type()"><label class="m">사진 추가<input type="file" accept="image/*" multiple onchange="addPh(this.files)"></label><label class="m">날짜 바꾸기 (쓴 글과 사진도 함께 옮겨져요)<input type="date" value="${sel}" onchange="redate(this)"></label>`}
+const find=q=>Object.entries(days).filter(([k,d])=>d.ph[0]&&(!q||[k,d.title,d.text,d.tags].join(' ').includes(q)));
+function shrink(f){return new Promise(r=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r({u:c.toDataURL('image/jpeg',.8)})};i.onerror=()=>r(null);i.src=u})}
+function type(){days[sel]={...(days[sel]||{ph:[]}),title:$('#t').value,text:$('#x').value,line:$('#l').value,draft:true};save(sel);$('#st').textContent=status(days[sel])+' · 자동 저장'}
+async function addPh(f){const k=sel,n=(await Promise.all([...f].map(shrink))).filter(Boolean),old=days[k]||{ph:[]};days[k]={...old,ph:old.ph.concat(n)};save(k);if(view=='edit'&&sel==k)render()}
+function redate(el){const v=el.value,a=days[sel],b=days[v],has=x=>x&&(x.text||x.title||x.line);if(!v||v==sel){el.value=sel;return}
+if(a&&(has(a)||a.ph.length)){if(has(a)&&has(b)){el.value=sel;$('#st').textContent='그 날짜에는 이미 일기가 있어 옮기지 않았어요';$('#st').classList.add('warn');return}
+days[v]={...b,title:a.title||b?.title,text:a.text||b?.text,line:a.line||b?.line,ph:(b?.ph||[]).concat(a.ph),draft:true};delete days[sel];save(v);if(db)db.transaction('d','readwrite').objectStore('d').delete(sel)}
+sel=v;render()}
+function put(){type();days[sel].draft=false;save(sel);ym=[+sel.slice(0,4),+sel.slice(5,7)-1];go('cal')}
+function play(q){let all=find(q).sort(()=>Math.random()-.5);if(!all.length){$('#s').value='';$('#s').placeholder='찾은 추억이 없어요. 다른 말로 찾아보세요';return}
+const w=all.filter(x=>x[1].text),o=all.filter(x=>!x[1].text),shots=([k,d])=>d.ph.map(p=>({k,d,p}));
+let a=w.flatMap(shots),b=o.flatMap(shots);if(a.length&&b.length){const n=Math.min(a.length,Math.floor(b.length*2/3)||1);a=a.slice(0,n);b=b.slice(0,Math.ceil(n*1.5))}
+const list=a.concat(b).sort(()=>Math.random()-.5);slides(list)}
+window.booting||render();
+try{const r=indexedDB.open('mydays',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>{db=r.result;db.transaction('d').objectStore('d').openCursor().onsuccess=e=>{const c=e.target.result;if(c){days[c.key]=c.value;c.continue()}else if(view=='cal'||view=='year')render()}}}catch(e){}
+</script><script>
+const r0=render;render=function(){r0();if(view=='set')$('#app').insertAdjacentHTML('beforeend','<hr><div class="row"><button onclick="backup()">백업 파일 만들기</button><label class="m">백업에서 복원<input type="file" onchange="restore(this.files[0])"></label></div><p class="m" id="bk"></p>')};
+function say(t){const e=$('#bk');if(e)e.textContent=t}
+function backup(){say('백업 파일을 저장할 위치를 골라주세요');Android.backup(JSON.stringify({app:'mydays',days}))}
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!='mydays')throw 0;let add=0,skip=0;for(const[k,v]of Object.entries(o.days)){if(!/^(\d{4}-\d\d-\d\d|y\d{4})$/.test(k))continue;if(days[k]){skip++;continue}days[k]=v;save(k);add++}render();say(add+'건 복원, 이미 있어 건너뜀 '+skip+'건')}catch(e){say('그날의 기억 백업 파일이 아니거나 읽을 수 없어요')}}
+window.booting||render();
+</script><style>.rp button{aspect-ratio:1;padding:0;border:0;background:none}.rp img{width:100%;height:100%;object-fit:cover;border-radius:8px}.rp .x{opacity:.3}</style><script>
+let picks=new Set();
+const r1=render;render=function(){r1();if(view!='cal')return;const d=days[sel],h=$('#half'),w='<button class="p" onclick="go(\'edit\')">일기 쓰기</button>';
+if(d&&(d.ph.length||d.text||d.title)){if(!d.text)h.insertAdjacentHTML('beforeend',w);return}
+const j=PH(sel),all=j=='null'?null:JSON.parse(j);let html='<h2>'+sel+'</h2>';
+if(!all)html+='<p>갤러리 접근을 허용하면 이 날 사진을 보여드려요.</p><button onclick="Android.askPhotos()">사진 보기 허용</button> '+w;
+else if(!all.length)html+='<p class="m">이 날 촬영한 사진을 찾지 못했어요.</p><div style="display:flex;justify-content:flex-end">'+w+'</div>';
+else{const n=Math.min(9,all.length),ids=Array.from({length:n},(_,i)=>all[Math.floor(i*all.length/n)]);picks=new Set(ids);
+html+='<p class="m">이 날의 추천 사진. 누르면 빼거나 다시 넣을 수 있어요.</p><div class="g three rp">'+ids.map(i=>'<button onclick="toggle(this,'+i+')"><img src="/media/'+i+'?s=400" alt="사진"></button>').join('')+'</div><button class="p" id="wr" onclick="writeDay()">일기 쓰기</button>'}
+h.innerHTML=html};
+function toggle(b,i){picks.has(i)?picks.delete(i):picks.add(i);b.classList.toggle('x')}
+async function writeDay(){const k=sel,ids=[...picks];$('#wr').disabled=true;$('#wr').textContent='사진 가져오는 중';const got=[];
+for(const i of ids){try{const s=await shrink(await(await fetch('/media/'+i+'?s=1280')).blob());if(s)got.push(s)}catch(e){}}
+if(got.length<ids.length)alert('사진 '+(ids.length-got.length)+'장을 가져오지 못했어요');if(got.length){const old=days[k]||{ph:[]};days[k]={...old,ph:old.ph.concat(got)};save(k)}go('edit',k)}
+window.booting||render();
+</script><script>
+function draw(p){const k=Math.cos(p[0][0]*Math.PI/180),x=p.map(q=>q[1]*k),y=p.map(q=>-q[0]),a=Math.min(...x),b=Math.min(...y),s=80/Math.max(Math.max(...x)-a,(Math.max(...y)-b)*1.5,0.0005),c=p.map((q,i)=>[10+(x[i]-a)*s,8+(y[i]-b)*s]);
+return '<svg viewBox="0 0 100 70"><polyline points="'+c.join(' ')+'" fill="none" stroke="var(--acc)" stroke-width="2"/>'+c.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.5" fill="var(--sun)"/>').join('')+'</svg>'}
+function gmap(p){const n=Math.min(10,p.length),s=Array.from({length:n},(_,i)=>p[n<2?0:Math.round(i*(p.length-1)/(n-1))].join(',')),base='https://www.google.com/maps/';
+Android.openMap(n<2?base+'search/?api=1&query='+s[0]:base+'dir/?api=1&origin='+s[0]+'&destination='+s[n-1]+'&waypoints='+encodeURIComponent(s.slice(1,-1).join('|')))}
+let pts=[];
+const r2=render;render=function(){r2();const d=days[sel];
+if(view=='cal'&&d&&d.ph.length)$('#half h2').insertAdjacentHTML('afterend','<div class="g th">'+d.ph.map(p=>pic(p,'','onclick="go(\'full\')"')).join('')+'</div>');
+if(view!='map')return;const j=Android.route(sel);pts=j=='null'?null:JSON.parse(j);
+const g=pts&&pts.length?draw(pts):'<span class="m">'+(pts?'위치 정보가 있는 사진이 없어요':'눌러서 위치 권한 허용')+'</span>';
+if(view=='full')$('.two .box').innerHTML=g;
+else $('#app').innerHTML='<h2>'+sel+' 사진 촬영 위치</h2><div class="box" style="height:300px">'+g+'</div><p class="m">사진을 찍은 곳을 시간순으로 이은 그림이에요.</p>'+(pts&&pts.length?'<button class="p" onclick="gmap(pts)">Google 지도에서 보기</button> ':'<button onclick="Android.askPhotos()">권한 허용</button> ')+'<button onclick="go(\'full\')">일기로 돌아가기</button>'};
+window.booting||render();
+</script><script>
+const wc={};
+async function weather(k){const d=days[k],now=new Date().toLocaleDateString('sv');if(!d||d.w||k>now)return d?.w;if(k in wc)return wc[k];
+await new Promise(ok=>setTimeout(ok,600));if(k in wc)return wc[k];if(sel!=k)return;
+const j=Android.route(k),p=j=='null'?[]:JSON.parse(j);if(!p.length){if(j!='null')wc[k]='';return}
+const host=(new Date(now)-new Date(k))/864e5>60?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast';
+try{const o=(await(await fetch(host+'?latitude='+p[0][0].toFixed(2)+'&longitude='+p[0][1].toFixed(2)+'&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&start_date='+k+'&end_date='+k)).json()).daily,c=o.weather_code[0];if(c==null)return;
+const w=(c==0?'☀️':c<4?'⛅':c<50?'🌫️':c<70||(c>79&&c<85)?'🌧️':c<90?'❄️':'⛈️')+' '+Math.round(o.temperature_2m_max[0])+'°/'+Math.round(o.temperature_2m_min[0])+'°';
+if(k<now){days[k]={...days[k],w};save(k)}else wc[k]=w;return w}catch(e){}}
+const r3=render;render=function(){r3();if(view!='full'&&view!='edit')return;const k=sel,v=view;
+weather(k).then(w=>{if(!w||sel!=k||view!=v)return;if(v=='full'){const e=$('.two .box:nth-child(2)');if(e)e.innerHTML='<div style="font-size:22px">'+w+'</div><span class="m">Open-Meteo</span>'}else if(!days[k]?.w||!$('.hd').textContent.includes(days[k].w))$('#st').insertAdjacentHTML('beforebegin','<span>'+w+'</span>')})};
+window.booting||render();
+</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media='all'"><script async src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script>
+const r4=render;render=function(){r4();if(view!='map'||!pts)return;
+const all=pts.filter(p=>p[0]||p[1]),q=all.filter((p,i)=>!i||Math.hypot(p[0]-all[i-1][0],p[1]-all[i-1][1])>0.0005),box=$('#app .box'),note=$('#app .box + p'),b=$('#app button.p');
+if(b)b.remove();if(!q.length){note.textContent='이 날 사진에서 위치 정보를 찾지 못했어요.';return}
+if(!window.L){note.textContent='지도를 불러오지 못했어요. 인터넷 연결을 확인하고 앱을 다시 열어주세요.';return}
+box.innerHTML='';box.style.cssText='height:420px;padding:0';note.textContent='위치 있는 사진 '+all.length+'장, 장소 '+q.length+'곳. 번호를 누르면 Google 지도로 여는 버튼이 나와요. 선은 순서만 보여주며 실제 이동한 길은 아니에요.';
+const m=L.map(box);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(m);
+L.polyline(q,{color:'#d9483b',weight:4}).addTo(m);
+q.forEach((p,i)=>L.circleMarker(p,{radius:9,color:'#d9483b',fillColor:'#fff',fillOpacity:1}).bindTooltip(String(i+1),{permanent:true,direction:'top'}).bindPopup('<button onclick="Android.openMap(\'https://www.google.com/maps/search/?api=1&query='+p.join(',')+'\')">Google 지도에서 이 장소 보기</button>').addTo(m));
+m.fitBounds(q,{padding:[30,30],maxZoom:16})};
+window.booting||render();
+</script><script>
+const stack=[],go0=go;go=function(v,k){if(v=='cal')stack.length=0;else if(v!=view)stack.push([view,sel]);go0(v,k)};
+function back(){if(view=='cal')return false;if(view=='play'){go0('mo');return true}let[v,k]=stack.pop()||['cal',sel];if(v=='play')v='mo';if((v=='full'||v=='gal'||v=='map')&&!days[k])v='cal';go0(v,k);return true}
+const r6=render;render=function(){r6();if(view=='map')document.querySelectorAll('#app button').forEach(b=>{if(b.textContent=='일기로 돌아가기')b.onclick=back})};
+</script>
+<script>
+const r8=render;render=function(){r8();const d=days[sel];if(view!='cal'||!d||!(d.ph.length&&(d.text||d.title||d.line)||d.ph.length))return;document.querySelectorAll('#half .ph').forEach(e=>e.onclick=()=>go('full'))};
+window.booting||render();
+</script><script>
+function writeFrom(k){ym=[+k.slice(0,4),+k.slice(5,7)-1];go('cal',k);document.querySelector('#half').scrollIntoView()}
+const play0=play;play=function(q){if(q||!window.Android||!Android.gallery)return play0(q);const g=JSON.parse(Android.gallery()),add=[];
+for(const[id,k]of g||[]){if(days[k]&&!add.includes(k))continue;if(!days[k]){days[k]={ph:[]};add.push(k)}if(days[k].ph.length<2)days[k].ph.push({u:'/media/'+id+'?s=1280'})}
+try{play0('')}finally{add.forEach(k=>delete days[k])}};
+const r9=render;render=function(){r9();if(view!='mo')return;const b=[...document.querySelectorAll('#app button')].find(b=>b.textContent=='뜻밖의 추억');if(b)b.insertAdjacentHTML('afterend','<p class="m">뜻밖의 추억에는 일기를 안 쓴 날의 갤러리 사진도 나와요.</p>')};
+</script><script>
+const r10=render;render=function(){r10();const a=$('#app');
+if(view=='cal'){const h=$('#half'),j=PH(sel),ids=j=='null'?[]:JSON.parse(j);
+if(!days[sel]?.text&&ids.length)h.insertAdjacentHTML('beforeend','<p><button onclick="go(\'all\')">그날 전체 사진 '+ids.length+'장</button></p>');return}
+if(view!='all')return;const j=PH(sel),ids=j=='null'?[]:JSON.parse(j);
+a.innerHTML='<h2>'+sel+' 전체 사진 '+ids.length+'장</h2><p class="m">일기에 넣을 사진을 눌러 고르세요. 진하게 보이는 사진이 담겨요.</p><button class="p" id="wr" onclick="writeDay()">일기 쓰기</button><div class="g three rp" style="margin-top:8px">'+ids.map(i=>'<button class="'+(picks.has(i)?'':'x')+'" onclick="toggle(this,'+i+')"><img loading="lazy" src="/media/'+i+'?s=400" alt="사진"></button>').join('')+'</div>'};
+window.booting||render();
+</script>
+<style>.g.rp{grid-template-columns:repeat(3,minmax(0,1fr))}.rp button{min-width:0}#wr.fab{position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:5;border-radius:30px;padding:14px 20px;box-shadow:0 3px 10px #0005}</style><script>
+function count(){const b=$('#wr.fab');if(b)b.textContent=picks.size?'일기 쓰기 · '+picks.size+'장':'일기 쓰기'}
+const toggle0=toggle;toggle=function(b,i){toggle0(b,i);count()};
+writeDay=async function(){const k=sel,have=new Set((days[k]?.ph||[]).map(p=>p.id)),ids=[...picks].filter(i=>!have.has(i)),b=$('#wr');b.disabled=true;b.textContent='사진 가져오는 중';const got=[];
+for(const i of ids){try{const s=await shrink(await(await fetch('/media/'+i+'?s=1280')).blob());if(s)got.push({...s,id:i})}catch(e){}}
+if(got.length<ids.length)alert('사진 '+(ids.length-got.length)+'장을 가져오지 못했어요');
+if(got.length){const old=days[k]||{ph:[]};days[k]={...old,ph:old.ph.concat(got)};save(k)}if(sel==k&&(view=='all'||view=='cal'))go('edit',k)};
+const r11=render;render=function(){r11();document.querySelector('nav .p').style.display=view=='all'?'none':'';if(view=='all'){const b=$('#wr');b.classList.add('fab');$('#app').style.paddingBottom='150px';count();return}$('#app').style.paddingBottom='';
+if(view=='edit'){const t=$('#app .th'),h=$('#app .hd');if(t&&h)h.before(t)}};
+window.booting||render();
+</script>
+<style>#done.fab{position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:5;border-radius:30px;padding:14px 20px;box-shadow:0 3px 10px #0005}
+.ed>*{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ed .add{aspect-ratio:1;padding:0;font-size:13px;line-height:1.3;border-style:dashed}
+.ed .rm{position:absolute;inset:auto 2px 2px 2px;background:#c0392b;color:#fff;border-radius:6px;font-size:13px;text-align:center;padding:4px 0;cursor:pointer}</style><script>
+function removePh(i){const d=days[sel];if(!d)return;const c=d.ph[d.cover||0];d.ph.splice(i,1);d.cover=Math.max(0,d.ph.indexOf(c));save(sel);render()}
+function askRemove(el,i){document.querySelectorAll('.ed .rm').forEach(x=>x.remove());const x=document.createElement('span');x.className='rm';x.setAttribute('role','button');x.textContent='제거';x.onclick=e=>{e.stopPropagation();removePh(i)};el.appendChild(x)}
+function hold(el,i){let t,x,y;const stop=()=>clearTimeout(t);
+el.onpointerdown=e=>{x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>askRemove(el,i),500)};el.onpointerup=el.onpointercancel=el.onpointerleave=stop;
+el.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()};el.oncontextmenu=e=>{e.preventDefault();stop();askRemove(el,i)}}
+const r12=render;render=function(){r12();if(view!='edit')return;const a=$('#app'),t=$('#app .th'),f=a.querySelector('input[type=file]'),b=a.querySelector('button[onclick="put()"]');
+b.id='done';b.classList.add('fab');a.style.paddingBottom='150px';
+t.classList.add('ed');[...t.children].forEach(hold);const add=document.createElement('button');add.className='add';add.innerHTML='＋<br>사진 추가';add.onclick=()=>f.click();t.appendChild(add);
+f.closest('label').style.display='none';
+t.insertAdjacentHTML('afterend','<p class="m" style="margin-top:-6px">사진을 길게 누르면 일기에서 뺄 수 있어요.</p>')};
+window.booting||render();
+</script>
+<style>#half .ph,#app .big,#app>.th .ph{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#app .rm{position:absolute;left:2px;right:2px;bottom:2px;background:#c0392b;color:#fff;border-radius:6px;font-size:13px;line-height:1.5;text-align:center;padding:4px 0;cursor:pointer}</style><script>
+const hold0=hold;hold=function(el,i){hold0(el,i);let held=false;const ask=askRemove;
+el.addEventListener('pointerdown',()=>held=false,true);
+el.addEventListener('contextmenu',()=>held=true,true);
+el.addEventListener('pointerup',()=>{if(el.querySelector('.rm'))held=true},true);
+el.addEventListener('click',e=>{if(held&&!e.target.classList.contains('rm')){e.stopImmediatePropagation();held=false}},true)};
+let found='';
+function collect(q){q=q.trim();if(!q){$('#s').placeholder='장소나 단어를 적어주세요';return}found=q;go('list')}
+const r13=render;render=function(){r13();const d=days[sel],a=$('#app');
+if(d&&(view=='cal'||view=='full')){const cov=d.cover||0;
+if(view=='cal'){[...document.querySelectorAll('#half .g.th .ph')].forEach(hold);const c=$('#half .g.two .ph');if(c)hold(c,cov)}
+else{const t=a.querySelector('.g.th');if(t)[...t.children].forEach(hold);const c=a.querySelector('.ph.big');if(c)hold(c,cov)}}
+if(view=='mo'){const s=$('#s');s.nextElementSibling.insertAdjacentHTML('afterbegin','<button onclick="freeFind($(\'#s\').value)">일기 모아보기</button>')}
+if(view=='list'){const w=found.split(/\s+/),hit=Object.entries(days).filter(([k,x])=>/^\d/.test(k)&&(x.text||x.title)&&w.every(t=>[k,x.title,x.text,x.line].join(' ').includes(t))).sort((p,q)=>q[0].localeCompare(p[0]));
+a.innerHTML='<h2>‘'+esc(found)+'’ 일기 '+hit.length+'일</h2><p class="m">'+(hit.length?'가장 처음 '+hit[hit.length-1][0]+', 가장 최근 '+hit[0][0]:'이 단어가 적힌 일기가 없어요.')+'</p>'+hit.map(([k,x])=>'<button class="card" onclick="go(\'full\',\''+k+'\')">'+(x.ph[0]?'<span class="ph" style="'+bg(cover(x))+'">'+(x.ph[0].u?'':x.ph[0].e)+'</span>':'')+'<span>'+esc(x.title||k)+'<br><span class="m">'+k+' '+esc((x.line||x.text||'').slice(0,40))+'</span></span></button>').join('')}};
+window.booting||render();
+</script>
+<script>
+const TAGS=[[['수영','풀장','물놀이'],[298,250,68,409,201]],[['바다','해변','해수욕'],[353,333,281]],[['겨울','스키','눈썰매','눈사람'],[304,348,158,12,4]],[['음식','맛집','식사'],[184,428,117,415,419]],[['아기'],[421]],[['강아지','반려견'],[360]],[['고양이'],[118]],[['등산','산행'],[337]],[['꽃'],[362,28]],[['공원','놀이터'],[22,71]],[['케이크','생일'],[393]],[['카페','커피'],[181,331]]];
+const labelsFor=q=>TAGS.filter(([w])=>w.some(x=>q.includes(x))).flatMap(t=>t[1]).join();
+const mix=a=>a.sort(()=>Math.random()-.5);
+function music(){try{ac=new AudioContext();const c=ac;[262,330,392,494,440,392,330,294].forEach((f,j)=>{for(let r=0;r<12;r++){const t=c.currentTime+j*1.2+r*9.6,o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(g).connect(c.destination);o.start(t);o.stop(t+2)}})}catch(e){}}
+const play1=play;play=function(q){if(!q||!window.Android||!Android.search)return play1(q);
+const ids=labelsFor(q),r=JSON.parse(Android.search(ids)),byDay={};for(const[id,k]of r.photos)(byDay[k]=byDay[k]||[]).push({u:'/media/'+id+'?s=1280'});
+const words=q.split(/\s+/),written=([k,d])=>/^\d/.test(k)&&(d.text||d.title);
+let mine=mix(Object.entries(days).filter(x=>written(x)&&(byDay[x[0]]||words.every(w=>[x[0],x[1].title,x[1].text,x[1].line,x[1].tags].join(' ').includes(w))))).flatMap(([k,d])=>mix((byDay[k]||d.ph).slice()).slice(0,3).map(p=>({k,d,p}))).slice(0,12);
+const other=mix(Object.keys(byDay).filter(k=>!days[k]||!written([k,days[k]])).flatMap(k=>byDay[k].map(p=>({k,p})))).slice(0,mine.length?Math.round(mine.length*2/3):20);
+const list=mix(mine.concat(other)),state=r.busy?'갤러리 사진을 살펴보는 중이에요'+(r.total?' ('+r.done+'/'+r.total+')':'')+'. 잠시 뒤 다시 찾으면 더 나와요.':'';
+if(!list.length){const s=$('#s');s.value='';s.placeholder='찾은 추억이 없어요';s.insertAdjacentHTML('afterend','<p class="m">'+(state||'다른 말로 찾아보세요')+'</p>');return}
+slides(list,q,state)};
+const r14=render;render=function(){r14();
+if(view=='mo'&&Android.search&&!window.renderMoments){const r=JSON.parse(Android.search(''));$('#s').insertAdjacentHTML('beforebegin','<p class="m">'+(r.busy?'갤러리 사진을 휴대폰 안에서 살펴보는 중이에요. ':'')+'사진 내용으로 찾을 수 있는 말: 수영, 바다, 겨울, 음식, 아기, 강아지, 꽃, 생일, 카페</p>')}
+if(view=='gal'){const j=PH(sel),ids=j=='null'?[]:JSON.parse(j);$('#app').insertAdjacentHTML('beforeend','<h2 style="margin-top:14px">이 날 갤러리 사진 '+ids.length+'장</h2>'+(ids.length?'<p class="m">누르면 갤러리 앱에서 열려요.</p><div class="g three rp">'+ids.map(i=>'<button onclick="Android.viewPhoto(\''+i+'\')"><img loading="lazy" src="/media/'+i+'?s=400" alt="사진"></button>').join('')+'</div>':'<p class="m">이 날 촬영한 사진을 찾지 못했어요. 사진 권한을 확인해 주세요.</p><button onclick="Android.askPhotos()">사진 권한 확인</button>'))}};
+window.booting||render();
+</script>
+<style>.slide .ph{background-size:contain;background-repeat:no-repeat;background-color:#000;aspect-ratio:1;cursor:pointer}</style><script>
+let show0=null;
+function slides(list,q,state,start){let i=start||0,paused=false;view='play';
+const show=n=>{i=(n+list.length)%list.length;clearInterval(timer);const s=list[i],d=s.d,w=d&&(d.text||d.title);
+$('#app').innerHTML='<p class="m">'+(q?'‘'+esc(q)+'’ ':'')+s.k+' · '+(i+1)+'/'+list.length+'</p><div class="slide">'+pic(s.p,'big','aria-label="왼쪽은 이전, 오른쪽은 다음, 가운데는 그날 사진"')+'</div><p class="m">왼쪽: 이전 · 가운데: 그날 사진 · 오른쪽: 다음</p>'+(w?(d.title?'<h2>'+esc(d.title)+'</h2>':'')+'<p style="white-space:pre-wrap">'+esc(d.text)+'</p>'+(d.line?'<p class="q">'+esc(d.line)+'</p><p class="m">한 줄 평</p>':''):'')+'<p>'+(w?'<button onclick="go(\'full\',\''+s.k+'\')">그날 일기 열기</button>':'<button onclick="writeFrom(\''+s.k+'\')">이 날 일기 쓰기</button>')+' <button id="pz">'+(paused?'자동 넘김 켜기':'잠시 멈춤')+'</button> <button onclick="go(\'mo\')">감상 끝내기</button></p><p class="m">'+(state||'')+'</p>';
+const ph=$('.slide .ph');ph.onclick=e=>{const r=ph.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<1/3)show(i-1);else if(x>2/3)show(i+1);else{show0={list,q,state,i};go('day',s.k)}};
+$('#pz').onclick=()=>{paused=!paused;show(i)};scrollTo(0,0);
+if(!paused)timer=setTimeout(()=>show(i+1),Math.min(30000,9000+(w?(d.text||'').length*80:0)))};
+show(i);music()}
+const back0=back;back=function(){if(view=='day'&&show0){stack.pop();const s=show0;clearInterval(timer);slides(s.list,s.q,s.state,s.i);return true}return back0()};
+const r15=render;render=function(){r15();if(view!='day')return;const j=PH(sel),ids=j=='null'?[]:JSON.parse(j),d=days[sel];
+$('#app').innerHTML='<h2>'+sel+' 그날 사진 '+(ids.length||d?.ph.length||0)+'장</h2><p><button onclick="back()">감상으로 돌아가기</button></p><div class="g three rp">'+(ids.length?ids.map(i=>'<button onclick="Android.viewPhoto(\''+i+'\')"><img loading="lazy" src="/media/'+i+'?s=400" alt="사진"></button>').join(''):(d?.ph||[]).map(p=>pic(p)).join(''))+'</div>'};
+</script>
+<style>.rec .ph{width:52px}</style><script>
+const synth=music;music=function(){if(window.Android&&Android.musicName&&Android.musicName())Android.playMusic();else synth()};
+let recDays={};
+const sample=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.floor(i*a.length/n)]);
+function shotsOf(k){const ids=recDays[k]?.[1]||[];return ids.length?sample(ids,6).map(i=>({u:'/media/'+i+'?s=1280'})):(days[k]?.ph||[]).slice(0,6)}
+function playDays(keys){const list=keys.flatMap(k=>shotsOf(k).map(p=>({k,d:days[k],p})));if(list.length)slides(list)}
+function cards(){const j=Android.days();if(j=='null')return '<p class="m">사진 접근을 허용하면 추억을 추천해 드려요.</p><button onclick="Android.askPhotos()">사진 보기 허용</button>';
+recDays=JSON.parse(j);const today=new Date().toLocaleDateString('sv'),now=new Date(today),diary=k=>days[k]&&(days[k].text||days[k].title);
+const all=[...new Set([...Object.keys(recDays),...Object.keys(days).filter(k=>/^\d/.test(k)&&days[k].ph.length)])].filter(k=>k<today&&shotsOf(k).length);
+const old=all.filter(k=>now-new Date(k)>30*864e5),one=a=>a[Math.floor(Math.random()*a.length)];
+const season=all.filter(k=>{const y=+k.slice(0,4);return [y,y+1].some(n=>n<=now.getFullYear()&&y<now.getFullYear()&&Math.abs(new Date(n+today.slice(4))-new Date(k))<=7*864e5)}).sort(()=>Math.random()-.5).slice(0,10);
+const short=all.filter(k=>(recDays[k]?.[0]||0)>=8&&(days[k]?.text||'').length<30);
+const card=(title,sub,keys)=>{if(!keys.length)return '';const n=keys.reduce((t,k)=>t+(recDays[k]?.[0]||days[k].ph.length),0),p=shotsOf(keys[0])[0];
+return '<button class="card rec" data-k="'+keys.join()+'" onclick="playDays(this.dataset.k.split(\',\'))"><span class="ph" style="'+bg(p.u?{u:p.u.replace('1280','200')}:p)+'">'+(p.u?'':p.e)+'</span><span>'+title+'<br><span class="m">'+sub+' · 사진 '+n+'장</span></span></button>'};
+const s=one(old.length?old:all),h=one(short);
+return card('뜻밖의 추억',s,s?[s]:[])+card('이맘때의 추억','지난해 이 무렵 '+season.length+'일',season)+card('짧게 남긴 날',h+(h&&diary(h)?' 일기가 짧아요':' 일기가 아직 없어요'),h?[h]:[])}
+const r16=render;render=function(){r16();if(view!='play'&&window.Android&&Android.stopMusic)Android.stopMusic();if(view!='mo'||!window.Android||!Android.days)return;
+[...document.querySelectorAll('#app .row button')].forEach(b=>{if(b.textContent=='뜻밖의 추억'){if(b.nextElementSibling?.tagName=='P')b.nextElementSibling.remove();b.remove()}});document.querySelectorAll('#app .row button').forEach(b=>b.style.whiteSpace='nowrap');const name=Android.musicName();$('#app h1').insertAdjacentHTML('afterend',cards()+'<p class="m">배경음악: '+esc(name||'기본 연주음')+' <button onclick="Android.pickMusic()">음악 고르기</button>'+(name?' <button onclick="Android.clearMusic();setTimeout(render,200)">기본음으로</button>':'')+'</p>')};
+window.booting||render();
+</script>
+<style>#viewer{position:fixed;inset:0;z-index:20;background:#000;color:#fff}#viewer .strip{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#viewer .strip::-webkit-scrollbar{display:none}#viewer .pg{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}#viewer img{width:100%;height:100%;object-fit:contain}#viewer .bar{position:absolute;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#viewer button{pointer-events:auto;background:#000a;color:#fff;border-color:#fff6}</style><script>
+function closeViewer(){const v=$('#viewer');if(!v)return false;v.remove();document.body.style.overflow='';return true}
+function viewer(list,start,day){closeViewer();if(!list.length)return;let i=Math.max(0,Math.min(start,list.length-1));
+const v=document.createElement('div');v.id='viewer';
+v.innerHTML='<div class="strip">'+list.map(x=>'<div class="pg"><img loading="lazy" alt="사진" src="'+x.src+'"></div>').join('')+'</div><div class="bar" style="top:calc(12px + env(safe-area-inset-top,0px))"><span id="vn"></span><span style="display:flex;gap:10px;align-items:center"><button id="vp" class="num" aria-label="일기에 넣을 사진으로 고르기" hidden></button><button id="vx">닫기</button></span></div><div class="bar" style="bottom:calc(20px + env(safe-area-inset-bottom,0px));justify-content:center;gap:10px"><button id="vg">갤러리 앱</button><button id="vq">구글 포토</button><button id="vc">대표 사진으로</button></div>';
+document.body.appendChild(v);document.body.style.overflow='hidden';v.querySelectorAll('img').forEach((im,n)=>{const alt=list[n].alt;if(alt)im.onerror=()=>{im.onerror=null;im.src=alt}});
+const s=v.querySelector('.strip'),show=()=>{$('#vn').textContent=(i+1)+' / '+list.length;const c=$('#vc'),x=list[i];c.style.display=x.cover==null?'none':'';const g=$('#vg');g.hidden=!x.id||!window.Android||!Android.viewPhoto;g.onclick=()=>Android.openGallery?Android.openGallery():Android.viewPhoto(String(x.id));const gp=$('#vq');gp.hidden=!x.id||!window.Android||!Android.viewGoogle;gp.onclick=()=>Android.viewGoogle(String(x.id));const q=$('#vp');q.hidden=x.pick==null;if(x.pick!=null){mark(q,x.pick);q.onclick=()=>{flip(x.pick);mark(q,x.pick)}}c.textContent=x.cover==(days[day]?.cover||0)?'✓ 대표 사진':'대표 사진으로'};
+s.scrollLeft=i*s.clientWidth;show();
+s.onscroll=()=>{const n=Math.round(s.scrollLeft/s.clientWidth);if(n!=i&&list[n]){i=n;show()}};
+$('#vx').onclick=()=>{closeViewer();render()};
+$('#vc').onclick=()=>{days[day].cover=list[i].cover;save(day);show()}}
+const back1=back;back=function(){if(closeViewer()){render();return true}return back1()};
+const go1=go;go=function(v,k){closeViewer();go1(v,k)};
+const mine=d=>(d?.ph||[]).map((p,i)=>({src:p.id?'/media/'+p.id+'?s=2560':p.u,alt:p.u,id:p.id,cover:i})).filter(x=>x.src);
+const dayIds=k=>{const j=PH(k);return j=='null'?[]:JSON.parse(j)};
+const gal=ids=>ids.map(i=>({src:'/media/'+i+'?s=2560',id:i}));
+function fromDiary(){const t=stack[stack.length-1]?.[0];return t=='edit'||t=='full'||(t=='cal'&&!!(days[sel]?.text||days[sel]?.title))}
+function addFromDay(){picks=new Set();go('all')}
+async function takePicks(){const k=sel,b=$('#wr');if(!picks.size){back();return}
+b.disabled=true;b.textContent='사진 가져오는 중';const got=[];
+for(const i of picks){try{const s=await shrink(await(await fetch('/media/'+i+'?s=1280')).blob());if(s)got.push({...s,id:i})}catch(e){}}
+if(got.length<picks.size)alert('사진 '+(picks.size-got.length)+'장을 가져오지 못했어요');
+if(got.length){const old=days[k]||{ph:[]};days[k]={...old,ph:old.ph.concat(got)};save(k)}picks=new Set();if(view=='all'&&sel==k)back()}
+async function otherPhotos(f){const k=sel;await addPh(f);if(view=='all'&&sel==k)back()}
+const r17=render;render=function(){r17();const d=days[sel],a=$('#app');
+if(view=='full'&&d){const l=mine(d),open=n=>{const at=l.findIndex(x=>x.cover==n);if(at>=0)viewer(l,at,sel)};
+const big=a.querySelector('.ph.big');if(big)big.onclick=()=>open(d.cover||0);
+[...(a.querySelector('.g.th')?.children||[])].forEach((e,i)=>e.onclick=()=>open(i))}
+if(view=='gal'){const ids=dayIds(sel),l=mine(d),k=sel;
+const m=a.querySelector('.p')||a.querySelector('.m');if(m)m.textContent='누르면 크게 보고 좌우로 넘길 수 있어요.';
+[...(a.querySelector('.g.three:not(.rp)')?.children||[])].forEach((e,i)=>e.onclick=()=>viewer(l,l.findIndex(x=>x.cover==i),k));
+a.querySelectorAll('.g.rp button').forEach((e,i)=>e.onclick=()=>viewer(gal(ids),i));
+a.querySelectorAll('p.m').forEach(p=>{if(p.textContent=='누르면 갤러리 앱에서 열려요.')p.remove()})}
+if(view=='day'){const ids=dayIds(sel),l=ids.length?gal(ids):mine(d).map(x=>({...x,cover:null}));
+a.querySelectorAll('.g.rp button').forEach((e,i)=>e.onclick=()=>viewer(l,i))}
+if(view=='edit'){const add=a.querySelector('.ed .add');if(add&&window.Android&&Android.photos)add.onclick=addFromDay}
+if(view=='all'&&fromDiary()){const j=PH(sel),ids=dayIds(sel),have=new Set((d?.ph||[]).map(p=>p.id));
+document.querySelector('nav .p').style.display='none';
+a.querySelector('h2').textContent=sel+' 사진 '+ids.length+'장';
+a.querySelector('p.m').textContent=j=='null'?'사진 접근을 허용하면 이 날 사진을 먼저 보여드려요.':ids.length?'이 날 찍은 사진이에요. 눌러서 고르세요. 이미 담은 사진은 표시돼 있어요.':'이 날 촬영한 사진이 없어요. 아래에서 다른 사진을 골라주세요.';
+a.querySelectorAll('.g.rp button').forEach((e,i)=>{if(have.has(ids[i])){e.classList.remove('x');e.onclick=null;e.disabled=true;e.style.position='relative';e.insertAdjacentHTML('beforeend','<span style="position:absolute;left:4px;top:4px;background:var(--acc);color:var(--on);border-radius:6px;font-size:12px;padding:0 6px">담김</span>')}});
+const w=$('#wr');w.onclick=takePicks;const label=()=>w.textContent=picks.size?'일기에 담기 · '+picks.size+'장':'돌아가기';label();
+a.querySelectorAll('.g.rp button').forEach(e=>e.addEventListener('click',()=>setTimeout(label)));
+a.querySelector('.g.rp').insertAdjacentHTML('beforebegin',(j=='null'?'<button onclick="Android.askPhotos()">사진 보기 허용</button> ':'')+'<button onclick="$(\'#more\').click()">다른 날짜 사진 고르기</button><input id="more" type="file" accept="image/*" multiple hidden onchange="otherPhotos(this.files)">')}};
+window.booting||render();
+</script>
+<script>
+let dn=null,dnMsg='';
+function parseDN(t){const o={};let k=null;for(const l of t.replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.\s*$/);if(m){k=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');o[k]=o[k]||[]}else if(k)o[k].push(l)}
+return Object.entries(o).map(([k,a])=>[k,a.join('\n').trim()]).filter(x=>x[1]).sort((a,b)=>a[0].localeCompare(b[0]))}
+async function readDN(f){if(!f)return;try{const l=parseDN(await f.text());dn=l.length?l:null;dnMsg=l.length?'':'날짜(예: 2019.02.15.)가 있는 DN txt 파일이 아니에요.'}catch(e){dn=null;dnMsg='파일을 읽지 못했어요.'}render();$('#dnbox')?.scrollIntoView({block:'nearest'})}
+function importDN(){let add=0,join=0,skip=0;for(const[k,t]of dn){const d=days[k],old=(d?.text||'').replace(/\r/g,'');
+if(old.includes(t)){skip++;continue}
+days[k]={...(d||{ph:[],draft:false}),text:old?old+'\n\n'+t:t};save(k);old?join++:add++}
+const last=dn[dn.length-1][0];dn=null;dnMsg='새로 넣음 '+add+'일, 기존 일기에 이어 붙임 '+join+'일, 이미 있어 건너뜀 '+skip+'일';ym=[+last.slice(0,4),+last.slice(5,7)-1];sel=last;render();$('#dnbox').scrollIntoView({block:'nearest'})}
+const r18=render;render=function(){r18();const a=$('#app');
+if(view=='full'&&days[sel]?.text&&!days[sel].title)a.querySelector('h1').textContent='제목 없는 일기';
+if(view!='set')return;
+a.insertAdjacentHTML('beforeend','<div id="dnbox" style="margin-top:12px"><button onclick="$(\'#dnf\').click()">DN 일기(txt) 가져오기</button><input id="dnf" type="file" accept="text/plain" hidden onchange="readDN(this.files[0])">'+(dn?'<p>'+dn.length+'일치 일기를 찾았어요. ('+dn[0][0]+' ~ '+dn[dn.length-1][0]+')</p><p class="m">이미 일기가 있는 날은 지우지 않고 아래에 이어 붙여요. 먼저 백업 파일을 만들어 두세요.</p><button class="p" onclick="importDN()">일기에 넣기</button> <button onclick="dn=null;render()">취소</button>':'')+'<p class="m">'+esc(dnMsg)+'</p></div>')};
+window.booting||render();
+</script>
+<style>.rp button{position:relative}.num{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#0005;color:#fff;font-size:14px;font-weight:700;line-height:24px;text-align:center;padding:0;cursor:pointer}.rp .num{position:absolute;top:5px;right:5px}.rp .num:after{content:"";position:absolute;inset:-10px}.num.on,#viewer .num.on{background:#fee500;border-color:#fee500;color:#222}#viewer .num{width:34px;height:34px;line-height:30px;font-size:16px}#viewer .num[hidden]{display:none}#vn{background:#000a;border-radius:8px;padding:2px 10px}.rp button.sel img{outline:3px solid #fee500;outline-offset:-3px}</style><script>
+const mark=(e,id)=>{const n=[...picks].indexOf(id)+1;e.textContent=n||'';e.classList.toggle('on',n>0)};
+const flip=id=>picks.has(id)?picks.delete(id):picks.add(id);
+const go2=go;go=function(v,k){if(v=='all'&&view=='cal')picks=new Set();go2(v,k)};
+const r19=render;render=function(){r19();if(view!='all')return;const j=PH(sel),ids=j=='null'?[]:JSON.parse(j),a=$('#app'),have=new Set((days[sel]?.ph||[]).map(p=>p.id)),fromEdit=fromDiary(),w=$('#wr'),btns=[...a.querySelectorAll('.g.rp button')];
+if(ids.length)a.querySelector('p.m').textContent='사진을 누르면 크게 보고 좌우로 넘겨요. 오른쪽 위 동그라미를 누르면 누른 순서대로 번호가 붙어요.';
+have.forEach(i=>picks.delete(i));
+const refresh=()=>{btns.forEach((e,i)=>{const n=e.querySelector('.num');if(n){mark(n,ids[i]);e.classList.toggle('sel',picks.has(ids[i]))}});w.textContent=fromEdit?(picks.size?'일기에 담기 · '+picks.size+'장':'돌아가기'):(picks.size?'일기 쓰기 · '+picks.size+'장':'일기 쓰기')};
+const list=ids.map(i=>({src:'/media/'+i+'?s=2560',id:i,pick:have.has(i)?null:i}));
+btns.forEach((e,i)=>{e.classList.remove('x');e.disabled=false;e.querySelectorAll('span').forEach(s=>s.remove());e.onclick=()=>viewer(list,i);
+if(have.has(ids[i])){e.insertAdjacentHTML('beforeend','<span style="position:absolute;left:4px;top:4px;background:var(--acc);color:var(--on);border-radius:6px;font-size:12px;padding:0 6px">담김</span>');return}
+const n=document.createElement('span');n.className='num';n.setAttribute('role','checkbox');n.setAttribute('aria-label','일기에 넣을 사진으로 고르기');n.onclick=ev=>{ev.stopPropagation();flip(ids[i]);refresh()};e.appendChild(n)});
+refresh()};
+window.booting||render();
+</script>
+<script>
+function past(base){const b=new Date(base+'T00:00');return Object.keys(days).filter(k=>/^\d/.test(k)&&k<base&&(days[k].text||days[k].title)).map(k=>{const d=new Date(k+'T00:00'),n=Math.round((b-d)/(365.25*864e5)),a=new Date(b);a.setFullYear(b.getFullYear()-n);return{k,n,gap:Math.round(Math.abs(a-d)/864e5)}}).filter(x=>x.n>=1&&x.gap<=3).sort((p,q)=>p.n-q.n||p.gap-q.gap).filter((x,i,l)=>!i||l[i-1].n!=x.n)}
+function memory(base){const l=past(base).slice(0,3);if(!l.length)return '';return '<div class="past" style="margin-top:16px"><h2>'+'예전 이맘때에는'+'</h2>'+l.map(({k,n,gap})=>{const x=days[k],c=x.ph[0]&&cover(x),t=(x.title||x.text||'').replace(/\s+/g,' ');return '<button class="card" onclick="go(\'full\',\''+k+'\')">'+(c?'<span class="ph" style="'+bg(c)+'">'+(c.u?'':c.e)+'</span>':'')+'<span>'+(n==1?'1년 전':n+'년 전')+(gap?' 이맘때':' 오늘')+' <span class="m">'+k+'</span><br><span class="m">'+esc(t.slice(0,60))+(t.length>60?'…':'')+'</span></span></button>'}).join('')+'</div>'}
+const r20=render;render=function(){r20();};
+window.booting||render();
+</script>
+<script>
+const aiBusy=new Set(),aiErr={},aiSent={};let aiTimer;
+const dSig=d=>{let x=0;for(const c of (d.title||'')+'\n'+(d.text||''))x=(x*31+c.charCodeAt(0))|0;return String(x)};
+const hasAI=()=>!!(window.Android&&Android.aiHasKey);
+function askAI(k){const d=days[k];if(!d||!(d.text||'').trim()||aiBusy.has(k))return;aiBusy.add(k);delete aiErr[k];aiSent[k]=dSig(d);Android.aiComment(k,((d.title?'제목: '+d.title+'\n':'')+d.text).slice(0,6000));if(view=='full')render()}
+function aiDone(k,ok,t){aiBusy.delete(k);const d=days[k];if(!d)return;
+if(ok){const l=t.split('\n').map(x=>x.replace(/^\s*(한 ?줄 ?평|공감)\s*[:：]\s*/,'').trim()).filter(Boolean),first=l[0]||'';
+if(!d.line||d.line==d.aiLine){d.line=first;d.aiLine=first;d.cheer=l.slice(1).join(' ')}else d.cheer=l.slice(1).join(' ')||first;
+d.aiSig=aiSent[k];save(k);if(view=='edit'&&sel==k){$('#l').value=d.line;return}}else aiErr[k]=t;
+if(view=='full'||view=='cal')render()}
+const put0=put;put=function(){const k=sel;put0();const d=days[k];if(hasAI()&&Android.aiHasKey()&&d&&d.aiSig!=dSig(d))askAI(k)};
+const r21=render;render=function(){r21();clearTimeout(aiTimer);if(!hasAI())return;const a=$('#app'),d=days[sel];
+if(view=='full'&&d&&(d.text||'').trim()){const at=a.querySelector('button[onclick="go(\'edit\')"]'),k=sel,key=Android.aiHasKey(),busy=aiBusy.has(k);
+at.insertAdjacentHTML('beforebegin',(d.cheer?'<p>'+esc(d.cheer)+'</p><p class="m">AI 한줄 요약</p>':'')+(busy?'<p class="m">AI가 일기를 읽는 중…</p>':aiErr[k]?'<p class="m">'+esc(aiErr[k])+' <button id="ai">다시 시도</button></p>':!key&&!d.cheer?'<p class="m">설정(⚙)의 ‘AI 설정’에서 키를 넣으면 AI 한 줄 평이 자동으로 나와요.</p>':''));
+const b=$('#ai');if(b)b.onclick=()=>askAI(k);
+const stale=!d.cheer||(d.aiSig&&d.aiSig!=dSig(d));
+if(key&&stale&&!busy&&!aiErr[k])aiTimer=setTimeout(()=>{if(view=='full'&&sel==k)askAI(k)},800)}
+if(view=='set'){const on=Android.aiHasKey();a.insertAdjacentHTML('beforeend','<div style="margin-top:14px"><h2>AI 설정 (GPT)</h2><p class="m">키를 넣으면 일기를 열거나 작성 완료할 때 그 일기 글이, ‘전체 달력’을 열 때 그 해 일기 글이 OpenAI로 자동 전송돼요.</p><p class="m">'+(on?'API 키가 저장돼 있어요.':'OpenAI API 키를 넣으면 켜져요.')+'</p><button onclick="Android.aiSetKey()">'+(on?'키 바꾸기':'API 키 입력')+'</button>'+(on?' <button onclick="Android.aiClearKey();render()">키 지우기</button>':'')+'</div>')}};
+window.booting||render();
+</script>
+<script>
+let Q={q:'',terms:[],hits:[],ans:'',err:'',busy:false,id:0};
+function terms(q){const skip=/^(몇|번|몇번|번이나|언제|언제야|어디|어디야|뭐|뭘|뭐야|무엇|얼마나|얼마|처음|마지막|최근|내가|우리|내|나|일기|일기들|때|날|적|거|것|게|건|걸|거야|좀|다|그|그때|있어|있었지|있었어)$/,verb=/^(갔|간|가본|가봤|다녀|했|한|먹|봤|본|샀|산|알려|찾|모아|보여|정리|요약)[가-힣]{0,4}(지|까|니|나|어|아|줘|요|던|때|날|적|거|것)$|^(갔|간|다녀온|다녀왔|했|먹은|본|산)$/;
+return [...new Set(q.replace(/[?!.,~'"]/g,' ').split(/\s+/).filter(w=>w&&!skip.test(w)&&!verb.test(w)).map(w=>{const s=w.replace(/(에서|에게|이랑|하고|으로|까지|부터|랑|에|을|를|은|는|이|가|와|과|도|로|의)$/,'');return s.length>=2?s:w}).filter(w=>!skip.test(w)))]}
+function findDiary(){const q=$('#aq').value.trim();if(!q)return;const f=smart(q),t=f.words;
+const hits=f.hits.map(x=>x.k).sort();
+Q={q,terms:f.label,hits,ans:'',err:'',busy:false,id:Q.id+1};render()}
+function payload(){const out=[];let size=0;for(let i=Q.hits.length-1;i>=0;i--){const d=days[Q.hits[i]];if(!d)continue;let t=(d.text||'').trim();
+if(t.length>800){const at=Math.max(0,...Q.terms.map(w=>t.indexOf(w)));t=t.slice(Math.max(0,at-300),Math.max(0,at-300)+800)}
+const s='['+Q.hits[i]+'] '+(d.title?d.title+'\n':'')+t;if(size+s.length>40000)break;size+=s.length;out.unshift(s)}return out}
+let askPics=true;
+function askPhotos(){const out=[];for(let i=Q.hits.length-1;i>=0&&out.length<16;i--){const k=Q.hits[i],d=days[k];if(!d)continue;
+let src=d.ph.map(p=>p.u&&p.u.startsWith('data:')?p.u:p.id?String(p.id):null).filter(Boolean);
+if(!src.length){const j=PH(k),ids=j=='null'?[]:JSON.parse(j);src=ids.length>1?[ids[0],ids[Math.floor(ids.length/2)]].map(String):ids.map(String)}
+for(const s of src.slice(0,2))if(out.length<16)out.push([k,s])}return out}
+function sendAsk(){if(Q.busy)return;const l=payload();if(!l.length)return;Q.busy=true;Q.err='';Android.aiAsk(String(Q.id),'질문: '+Q.q+'\n\n아래는 일기 '+l.length+'일치예요.\n\n'+l.join('\n\n'),JSON.stringify(askPics?askPhotos():[]));render()}
+function aiAnswer(id,ok,t){if(+id!=Q.id)return;Q.busy=false;if(ok)Q.ans=t;else Q.err=t;if(view=='ask')render()}
+const r22=render;render=function(){r22();const a=$('#app'),pics=view=='ask'&&Q.hits.length?askPhotos().length:0;
+if(view=='mo'){return}
+if(view!='ask')return;const n=Q.hits.length,send=n?payload().length:0,key=window.Android&&Android.aiHasKey&&Android.aiHasKey();
+a.innerHTML='<h2>사진 찾기</h2><p class="m">왼쪽 사진을 누르면 그날 사진을 모두 보고, 글을 누르면 일기를 열어요.</p><input id="aq" placeholder="예: 수영장 갔던 날 찾아줘" value="'+esc(Q.q)+'"><p><button class="p" onclick="findDiary()">찾기</button></p>'+
+(Q.q?'<p>'+(n?'‘'+esc(Q.terms.join(', '))+'’ 찾은 날 <b>'+n+'일</b><br><span class="m">가장 처음 '+Q.hits[0]+', 가장 최근 '+Q.hits[n-1]+'</span>':'일기와 정리한 사진에서 찾지 못했어요. 아직 정리하지 않은 사진은 감상의 모먼트의 ‘사진 정리’를 먼저 해주세요.')+'</p>':'')+
+(n&&key?'<p><button id="as">'+(Q.busy?'AI가 일기를 읽는 중…':Q.ans?'AI에게 다시 묻기':'AI에게 정리 부탁하기')+'</button><br><span class="m">'+esc(Q.err||'누르면 질문, 일기 '+send+'일치 글'+(askPics&&pics?', 사진 '+pics+'장':'')+'이 OpenAI로 전송돼요. 긴 일기는 일부만 보내요.'+(send<Q.hits.filter(k=>days[k]).length?' 너무 많아서 최근 것만 보내요.':''))+'</span>'+(pics?'<label class="m" style="display:block"><input type="checkbox" style="width:auto" '+(askPics?'checked':'')+' onchange="askPics=this.checked;render()"> 사진도 함께 보고 답하기 (최근 날부터 최대 16장)</label>':'')+'</p>':n?'<p class="m">설정(⚙)의 ‘AI 설정’에서 키를 넣으면 AI가 정리해 드려요.</p>':'')+
+(Q.ans?'<div class="q" style="white-space:pre-wrap;margin-bottom:12px">'+esc(Q.ans)+'</div>':'')+
+(n?'<p><button id="qw">사진 감상하기</button></p>':'')+Q.hits.slice().reverse().slice(0,100).map(k=>{const x=days[k]||{},t=(x.text||'').replace(/\s+/g,' '),at=Math.max(0,...Q.terms.map(w=>t.indexOf(w))),from=Math.max(0,at-20);return dayRow(k,(Q.tagged||{})[k],x.text||x.title?esc(x.title||k)+'<br><span class="m">'+k+' '+(from?'…':'')+esc(t.slice(from,from+60))+'</span>':k+'<br><span class="m">사진에서 찾은 날</span>')}).join('');
+bindRows(a);const qw=$('#qw');if(qw)qw.onclick=()=>watchDays(Q.hits,Q.tagged||{},Q.q,'ask');
+const b=$('#as');if(b){b.disabled=Q.busy;b.onclick=sendAsk}
+$('#aq').onkeydown=e=>{if(e.key=='Enter')findDiary()}};
+window.booting||render();
+</script>
+<script>
+let F={q:'',res:null,note:'',show:90};
+function parseFind(q,now){let s=' '+q+' ';const c={years:[],months:[],days:[],md:[],labels:[],words:[]},Y=+now.slice(0,4),M=+now.slice(5,7);
+const take=(re,fn)=>{s=s.replace(re,(...m)=>{fn(...m);return ' '})};
+take(/(20\d\d)\s*년/g,(_,y)=>c.years.push(+y));take(/재작년/g,()=>c.years.push(Y-2));take(/작년|지난해/g,()=>c.years.push(Y-1));take(/올해/g,()=>c.years.push(Y));
+take(/지난\s*달/g,()=>{c.months.push(M==1?12:M-1);if(!c.years.length)c.years.push(M==1?Y-1:Y)});take(/이번\s*달/g,()=>{c.months.push(M);if(!c.years.length)c.years.push(Y)});
+for(const[re,md]of[[/크리스마스|성탄절/g,'12-25'],[/어린이\s*날/g,'05-05'],[/어버이\s*날/g,'05-08'],[/새해\s*첫\s*날|신정|1월\s*1일/g,'01-01']])take(re,()=>c.md.push(md));
+for(const[re,m]of[[/봄/g,[3,4,5]],[/여름/g,[6,7,8]],[/가을/g,[9,10,11]],[/겨울/g,[12,1,2]]])take(re,()=>c.months.push(...m));
+take(/(\d{1,2})\s*월/g,(_,m)=>c.months.push(+m));take(/(\d{1,2})\s*일(?![가-힣])/g,(_,d)=>c.days.push(+d));
+const extra=[[['바닷'],[353,333,281]]];
+for(const[w,ids]of TAGS.concat(extra))for(const x of w)if(x!='겨울'&&s.includes(x)){c.labels.push(...ids);s=s.replace(new RegExp(x+'(장|가)?(에서|이랑|에|랑|의|을|를)?','g'),' ')}
+const skip=/^(사진|사진들|사진들을|사진을|찾아|찾아줘|찾기|보여|보여줘|줘|주세요|찍은|찍었던|갔던|갔을|간|때|것|거|날|에서|의|에|랑|모아|모아줘|모두|전부|다|만든|만들던|했던|놀던|놀았던|먹은|먹었던|갔던날)$/;
+c.words=s.replace(/[?!.,~'"]/g,' ').split(/\s+/).filter(w=>w.length>1&&!skip.test(w)).map(w=>{const t=w.replace(/(에서|이랑|에|의|랑|을|를)$/,'');return t.length>1?t:w}).filter(w=>!skip.test(w));
+return c}
+function placeInfo(){const j=Android.places?Android.places():'null';return j=='null'?{busy:false,done:0,total:0,map:{}}:JSON.parse(j)}
+function runFind(){const q=$('#fq').value.trim();if(!q)return;const c=parseFind(q,TODAY);F={q,res:[],note:'',show:90};
+if(!(c.years.length||c.months.length||c.days.length||c.md.length||c.labels.length||c.words.length)){F.note='날짜, 계절, 장소, 사진 종류 중 하나를 적어주세요.';render();return}
+const p=c.words.length?placeInfo().map:{};
+const unknown=c.words.filter(w=>!Object.values(p).some(v=>v.includes(w)));
+if(unknown.length){F.note='‘'+unknown.join(', ')+'’은(는) 정리된 장소 이름에 없어서 사진은 따로 찾지 못했어요. 장소 이름이라면 아래 ‘장소 이름 정리’를 해주세요.';render();return}
+const j=Android.shotList([...new Set(c.labels)].join());if(j=='null'){F.res=null;F.note='사진 접근을 허용해 주세요.';render();return}
+F.res=JSON.parse(j).filter(([id,k])=>{const y=+k.slice(0,4),m=+k.slice(5,7),d=+k.slice(8);return(!c.years.length||c.years.includes(y))&&(!c.months.length||c.months.includes(m))&&(!c.days.length||c.days.includes(d))&&(!c.md.length||c.md.includes(k.slice(5)))&&c.words.every(w=>(p[k]||'').includes(w))});
+render()}
+let placeTimer;
+const r23=render;render=function(){r23();clearTimeout(placeTimer);const a=$('#app');
+if(view=='mo')return;
+if(view!='find')return;const pl=placeInfo(),n=F.res?F.res.length:0,part=F.res?F.res.slice(0,F.show):[];
+let html='<h2>사진 찾기</h2><p class="m">예: 작년 여름 바다 / 2024년 5월 / 크리스마스 / 제주 음식<br>날짜, 계절, 장소(시·구·동), 종류(수영, 바다, 음식, 아기, 강아지, 꽃, 생일, 카페 등)를 섞어 쓸 수 있어요.</p><input id="fq" placeholder="찾고 싶은 사진" value="'+esc(F.q)+'"><p><button class="p" onclick="runFind()">찾기</button></p>'+
+(F.note?'<p>'+esc(F.note)+'</p>':F.q&&F.res?'<p>사진 <b>'+n+'장</b></p>':'');
+let last='',open=false;part.forEach(([id,k],i)=>{if(k!=last){if(open)html+='</div>';const d=days[k];html+='<div class="row" style="margin:10px 0 4px"><b>'+k+'</b>'+(d&&(d.text||d.title)?'<button onclick="go(\'full\',\''+k+'\')">일기 보기</button>':'')+'</div><div class="g three rp">';last=k;open=true}html+='<button data-i="'+i+'"><img loading="lazy" src="/media/'+id+'?s=400" alt="사진"></button>'});
+if(open)html+='</div>';if(n>part.length)html+='<p><button onclick="F.show+=90;render()">더 보기 ('+(n-part.length)+'장 남음)</button></p>';
+html+='<hr><p class="m">장소 이름 정리: '+(pl.busy?'정리 중이에요 ('+pl.done+'/'+pl.total+'일). 앱을 켜 두세요.':Object.keys(pl.map).length+'일 정리됨')+'</p>'+(pl.busy?'':'<p><button onclick="Android.askPhotos()">사진·위치 권한 확인</button> <button onclick="Android.startPlaces();setTimeout(render,300)">장소 이름 정리 시작</button><br><span class="m">사진의 위치 좌표를 휴대폰의 주소 변환 서비스(Google)로 보내 주소를 받아와요. 사진은 보내지 않아요.</span></p>');
+a.innerHTML=html;
+const list=part.map(([id])=>({src:'/media/'+id+'?s=2560',id}));a.querySelectorAll('.rp button[data-i]').forEach(b=>b.onclick=()=>viewer(list,+b.dataset.i));
+$('#fq').onkeydown=e=>{if(e.key=='Enter')runFind()};
+if(pl.busy)placeTimer=setTimeout(()=>{if(view=='find'&&!$('#viewer')&&document.activeElement!=$('#fq')){F.q=$('#fq').value;const y=scrollY;render();scrollTo(0,y)}},3000)};
+window.booting||render();
+</script>
+<style>#gear{position:fixed;right:max(12px,calc(50% - 228px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:6;width:40px;height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1;color:var(--mute);box-shadow:0 2px 6px #0003}</style><button id="gear" aria-label="설정" onclick="go('set')">&#9881;&#xFE0E;</button><script>
+const r24=render;render=function(){r24();if(view=='set'){const f=$('#app input[onchange^="restore"]');if(f){const l=f.closest('label'),row=l.parentElement;row.style.cssText='flex-direction:column;align-items:stretch';f.hidden=true;const b=document.createElement('button');b.textContent='백업에서 복원';b.onclick=()=>f.click();l.style.display='none';row.append(f,b)}const d=$('#dnbox > button');if(d)d.style.width='100%'}const on=view=='cal'||view=='year'||view=='mo';$('#gear').style.display=on?'':'none';if(on)$('#app').style.paddingBottom='125px'};
+window.booting||render();
+</script>
+<script>
+const yBusy=new Set(),yErr={};
+const yearKeys=y=>Object.keys(days).filter(k=>k.startsWith(y+'-')&&(days[k].text||days[k].title)).sort();
+const ySig=l=>'v3:'+l.length+':'+l.reduce((n,k)=>n+(days[k].text||'').length+(days[k].title||'').length,0);
+const ySent={};let yTimer;
+function askYear(y){const l=yearKeys(y);if(!l.length||yBusy.has(y))return;const each=Math.max(80,Math.min(600,Math.floor(80000/l.length)-20));
+const body=l.map(k=>'['+k+'] '+((days[k].title?days[k].title+' / ':'')+(days[k].text||'')).replace(/\s+/g,' ').slice(0,each)).join('\n').slice(0,90000);
+yBusy.add(y);delete yErr[y];ySent[y]=ySig(l);Android.aiYear(String(y),y+'년 일기 '+l.length+'일치예요.\n\n'+body);render()}
+function aiYearDone(y,ok,t){y=+y;yBusy.delete(y);
+if(ok){const m={};let cur=0;for(const line of t.split('\n')){const s=line.replace(/[*#]/g,'').trim(),r=s.match(/^(?:[-•]\s*)?(\d{1,2})\s*월\s*[:：\-]?\s*(.*)$/);if(r&&+r[1]>=1&&+r[1]<=12){cur=+r[1];m[cur]=r[2]}else if(cur&&s)m[cur]=(m[cur]+' '+s).trim()}
+if(Object.keys(m).length){const items={},gone=days['y'+y]?.gone||[];for(const k in m){items[k]=yItems(y,m[k]).filter(x=>!gone.includes(x.k||x.t));m[k]=items[k].map(x=>x.t).join(', ')}days['y'+y]={...days['y'+y],ph:[],months:m,items,sig:ySent[y]};save('y'+y)}else yErr[y]='AI 답을 월별로 읽지 못했어요. 다시 눌러 주세요.'}else yErr[y]=t;
+if(view=='year')render()}
+const sumOpen=new Set();let sumY=0;
+const oneLine=d=>{const s=(d.line||d.title||(d.text||'').trim().split(/\n|(?<=[.!?…])\s/)[0]||'').replace(/\s+/g,' ').trim();return s.length>40?s.slice(0,40)+'…':s};
+const uline='cursor:pointer;text-decoration:underline;text-decoration-color:#e6c200;text-underline-offset:4px';
+function sumRows(y){const box=$('#sml');if(!box)return;const x=days['y'+y]||{},m=x.months||{},by={};
+for(const k of yearKeys(y))(by[+k.slice(5,7)]=by[+k.slice(5,7)]||[]).push(k);
+box.innerHTML=[...new Set(Object.keys(m).map(Number).concat(Object.keys(by).map(Number)))].sort((a,b)=>a-b).map(mm=>{const items=x.items?.[mm]||(m[mm]?[{t:m[mm]}]:[]),id=y+'-'+mm,open=sumOpen.has(id),ks=by[mm]||[];
+return '<div style="display:flex;margin-bottom:8px"><span style="flex:none;width:3.6em"><b onclick="openSum('+y+','+mm+')" style="cursor:pointer">'+mm+'월</b> -</span><div style="flex:1;min-width:0">'+
+items.map((it,i)=>'<span class="sit hold" data-m="'+mm+'" data-i="'+i+'" style="'+uline+'">'+esc(it.t)+'</span>').join(', ')+
+(ks.length?'<button class="splus" data-id="'+id+'" aria-label="'+mm+'월 일기 '+(open?'접기':'모두 보기')+'" aria-expanded="'+open+'"><span>'+(open?'−':'+')+'</span></button>':'')+
+(open?'<div class="sall">'+ks.map(k=>'<div data-d="'+k+'"><b>'+(+k.slice(8))+'일</b><span style="'+uline+'">'+esc(oneLine(days[k]))+'</span></div>').join('')+'</div>':'')+'</div></div>'}).join('');
+box.querySelectorAll('.splus').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(!sumOpen.delete(id))sumOpen.add(id);const s=scrollY;render();scrollTo(0,s)});
+box.querySelectorAll('.sall > div').forEach(r=>r.onclick=()=>{sumY=scrollY;go('full',r.dataset.d)});
+box.querySelectorAll('.sall > div').forEach(r=>holdCard(r,r.dataset.d));box.querySelectorAll('.sit').forEach(el=>sumHold(el,y))}
+function sumHold(el,y){const mm=+el.dataset.m,i=+el.dataset.i;let t,px,py,held=false;const stop=()=>clearTimeout(t),
+open=()=>{stop();held=true;document.querySelectorAll('.sdel').forEach(n=>n.remove());const row=document.createElement('div');row.className='sdel';
+row.innerHTML='<span class="m">‘'+esc(el.textContent)+'’</span><button>이 요약 삭제</button>';el.closest('#sml > div').after(row);row.querySelector('button').onclick=()=>dropSum(y,mm,i)};
+el.addEventListener('pointerdown',e=>{held=false;px=e.clientX;py=e.clientY;stop();t=setTimeout(open,500)});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,stop));
+el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-px,e.clientY-py)>10)stop()});el.addEventListener('contextmenu',e=>{e.preventDefault();open()});
+el.onclick=()=>{if(held){held=false;return}openSum(y,mm,days['y'+y]?.items?.[mm]?i:undefined)}}
+// a removed line stays removed when the AI writes the year again (matched by its date)
+function dropSum(y,mm,i){const x=days['y'+y],list=x.items?.[mm]||[{t:x.months[mm]}],it=list[i];if(!it)return;
+const items={...x.items,[mm]:list.filter((_,n)=>n!=i)};days['y'+y]={...x,items,months:{...x.months,[mm]:items[mm].map(v=>v.t).join(', ')},gone:[...(x.gone||[]),it.k||it.t]};
+save('y'+y);const s=scrollY;render();scrollTo(0,s)}
+const r25=render;render=function(){r25();clearTimeout(yTimer);if(view!='year')return;const y=ym[0],x=days['y'+y]||{},l=yearKeys(y),n=l.length,m=x.months,key=window.Android&&Android.aiHasKey&&Android.aiHasKey()&&!!Android.aiYear,busy=yBusy.has(y),stale=n&&x.sig!=ySig(l);
+let s='<section id="sum" style="margin:6px 0 14px"><h2>'+y+'년 돌아보기</h2>';
+s+='<div id="sml"></div>';
+if(!n)s+='<p class="m">이 해에는 일기가 없어요.</p>';
+else if(busy)s+='<p class="m">'+(m?'새 일기를 반영하는 중이에요…':'AI가 한 해를 정리하는 중이에요…')+'</p>';
+else if(yErr[y])s+='<p class="m">'+esc(yErr[y])+' <button id="ay">다시 시도</button></p>';
+else if(!key&&!m)s+='<p class="m">설정(⚙)의 ‘AI 설정’에서 키를 넣으면 월별 요약이 자동으로 나와요.</p>';
+$('#app input').insertAdjacentHTML('afterend',s+'</section>');const t=$('#ay');if(t)t.onclick=()=>askYear(y);sumRows(y);
+if(key&&stale&&!busy&&!yErr[y])yTimer=setTimeout(()=>{if(view=='year'&&ym[0]==y&&document.activeElement?.tagName!='INPUT')askYear(y)},800)};
+window.booting||render();
+</script>
+<script>
+function goToday(){const k=new Date().toLocaleDateString('sv');ym=[+k.slice(0,4),+k.slice(5,7)-1];sel=k;render();scrollTo(0,0)}
+const r26=render;render=function(){r26();if(view!='cal')return;const next=$('#app .row button[aria-label="다음 달"]');if(!next)return;const box=document.createElement('span');box.style.cssText='display:flex;gap:6px';next.before(box);const t=document.createElement('button');t.textContent='오늘';t.onclick=goToday;box.append(t,next)};
+window.booting||render();
+</script>
+<style>.two .box{height:40px;padding:4px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap}.two button.box{border:1px solid var(--line)}.two .box div{font-size:15px!important}.two .box span{font-size:11px}</style><script>
+const r27=render;render=function(){r27();if(view!='full')return;const m=$('#app .two button.box');if(m)m.innerHTML='🗺️ 이동 경로 보기';const w=$('#app .two div.box span');if(w&&w.textContent.startsWith('날씨 ('))w.textContent='Open-Meteo'};
+window.booting||render();
+</script>
+<script>
+function stepDay(n){const d=new Date(sel+'T00:00');d.setDate(d.getDate()+n);sel=d.toLocaleDateString('sv');ym=[d.getFullYear(),d.getMonth()];render()}
+let swipeAt=null;
+$('#app').addEventListener('touchstart',e=>{swipeAt=['cal','full','edit'].includes(view)&&e.touches.length==1&&!e.target.closest('input,textarea,.leaflet-container,.reel.many')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+$('#app').addEventListener('touchcancel',()=>swipeAt=null,{passive:true});
+$('#app').addEventListener('touchend',e=>{if(!swipeAt||!['cal','full','edit'].includes(view))return;const t=e.changedTouches[0],x=t.clientX-swipeAt[0],y=t.clientY-swipeAt[1];swipeAt=null;if(Math.abs(x)<60||Math.abs(x)<Math.abs(y)*1.5)return;e.preventDefault();stepDay(x<0?1:-1)});
+document.body.style.minHeight='100vh';$('#app').style.minHeight='100vh';
+</script>
+<script>
+const pref=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
+const hasDiary=()=>Object.keys(days).some(k=>/^\d/.test(k));
+let abFail=false;
+function autoSave(){if(!window.Android||!Android.autoBackup||!pref('autoBk')||!hasDiary())return;Android.autoBackup(Math.floor(Date.now()/864e5)%2?'B':'A',JSON.stringify({app:'mydays',days}))}
+function autoDone(ok){abFail=!ok;if(ok)pref('autoBkAt',new Date().toLocaleString('ko-KR'));if(view=='set')render()}
+setTimeout(autoSave,4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSave()});
+const put1=put;put=function(){put1();autoSave()};
+let delAsk='';
+function removeDiary(){const k=sel;if(delAsk!=k){delAsk=k;$('#del').textContent='한 번 더 누르면 지워요 (사진 원본은 남아요)';setTimeout(()=>{if(delAsk==k){delAsk='';const b=$('#del');if(b)b.textContent='이 일기 삭제'}},4000);return}
+delAsk='';forgetDiary(k);stack.length=0;go('cal',k)}
+const r28=render;render=function(){r28();const a=$('#app');
+if(view=='edit'&&days[sel]){a.insertAdjacentHTML('beforeend','<p style="margin-top:22px"><button id="del" style="color:#c0392b">이 일기 삭제</button></p>');$('#del').onclick=removeDiary}
+if(view=='set'&&window.Android&&Android.autoBackup){const at=pref('autoBkAt');a.querySelector('h2').insertAdjacentHTML('afterend','<label style="display:block;margin:6px 0"><input type="checkbox" id="abk" style="width:auto" '+(pref('autoBk')?'checked':'')+'> 자동 백업</label><p class="m">'+(abFail?'자동 백업에 실패했어요. ‘백업 파일 만들기’를 이용해 주세요.':pref('autoBk')?(at?'마지막 백업: '+esc(at):'아직 백업 전이에요.'):'켜면 휴대폰의 Download/MYDAYS 폴더에 일기를 자동으로 저장해요.')+'</p>');
+$('#abk').onchange=e=>{pref('autoBk',e.target.checked?'1':'');abFail=false;render();if(e.target.checked)autoSave()}}};
+window.booting||render();
+</script>
+<script>
+const r29=render;render=function(){r29();if(view!='set'||!window.Android||!Android.setLock)return;const h2=$('#app h2');
+h2.insertAdjacentHTML('afterend','<label style="display:block;margin:6px 0"><input type="checkbox" id="lk" style="width:auto" '+(Android.lockOn()?'checked':'')+'> 앱 잠금 (휴대폰의 지문·PIN)</label><p class="m" id="lkm">켜면 앱을 열 때, 또는 30초 넘게 나갔다 돌아올 때 확인해요.</p>');
+$('#lk').onchange=e=>{if(!Android.setLock(e.target.checked)){e.target.checked=false;$('#lkm').textContent='휴대폰에 화면 잠금(PIN, 지문 등)을 먼저 설정해 주세요.'}}};
+window.booting||render();
+</script>
+<script>
+const r30=render;render=function(){r30();if(view!='full'||!days[sel])return;const two=$('#app .g.two');if(!two)return;
+two.insertAdjacentHTML('afterend','<button id="fg" style="width:100%;margin:8px 0 12px">그날 사진</button>');
+$('#fg').onclick=addFromDay};
+window.booting||render();
+</script>
+<style>.d.hl{background:#fff3a8;box-shadow:0 0 0 3px #f2d338}.d.hl b{background:#fff3a8;color:#222}.sumbox{background:#fff6bf;color:#222;border-radius:12px;padding:10px 12px;margin-top:12px}.sumbox div{padding:5px 6px;border-radius:8px;cursor:pointer}.sumbox div.on{background:#ffe45c;font-weight:700}</style><script>
+let fromSum=false;
+function yItems(y,text){const out=[];for(const r of text.matchAll(/([^\[\];]+)\[([^\]]*)\]/g)){const t=r[1].replace(/^[\s,·]+|[\s,·]+$/g,''),k=(r[2].match(/\d{4}-\d\d-\d\d/)||[])[0];if(t)out.push(k&&k.startsWith(y+'-')&&days[k]?{t,k}:{t})}
+const rest=text.replace(/([^\[\];]+)\[[^\]]*\]/g,'').replace(/^[\s;,·.]+|[\s;,·.]+$/g,'');if(rest)out.push({t:rest});return out}
+function openSum(y,m,i){const list=days['y'+y]?.items?.[m]||[],it=i==null?list.find(x=>x.k):list[i];fromSum=true;ym=[y,m-1];go('cal',it?.k||K(y,m-1,1));if(it?.k)$('#sumbox')?.scrollIntoView({block:'nearest'})}
+function sumPick(k){sel=k;const y=scrollY;render();scrollTo(0,y)}
+const go3=go;go=function(v,k){if(v=='year'||v=='mo')fromSum=false;go3(v,k)};
+const r31=render;render=function(){r31();if(view!='cal'||!fromSum)return;const[y,m]=ym,list=days['y'+y]?.items?.[m+1]||[];if(!list.length)return;
+const marked=new Set(list.map(x=>x.k).filter(Boolean));document.querySelectorAll('#app .cal button.d').forEach(b=>{const k=(b.getAttribute('onclick')||'').match(/\d{4}-\d\d-\d\d/)?.[0];if(marked.has(k))b.classList.add('hl')});
+$('#half').insertAdjacentHTML('beforebegin','<div class="sumbox" id="sumbox"><b>'+(m+1)+'월 요약</b>'+list.map(x=>'<div class="'+(x.k==sel?'on':'')+'"'+(x.k?' onclick="sumPick(\''+x.k+'\')"':'')+'>'+esc(x.t)+(x.k?' <span style="font-size:12px">'+(+x.k.slice(8))+'일</span>':'')+'</div>').join('')+'</div>')};
+window.booting||render();
+</script>
+<style>#viewer button[hidden]{display:none}#vg,#vq,#vc{font-size:12px;padding:5px 11px;min-height:0}#vx{font-size:13px;padding:6px 12px;min-height:0}</style><script>
+const r32=render;render=function(){r32();if(view!='all'||!window.Android||!Android.viewPhoto)return;const j=PH(sel),ids=j=='null'?[]:JSON.parse(j),g=$('#app .g.rp');if(!ids.length||!g)return;
+g.insertAdjacentHTML('beforebegin',' <button id="og">갤러리 앱</button>');$('#og').onclick=()=>Android.openGallery?Android.openGallery():Android.viewPhoto(String(ids[0]))};
+window.booting||render();
+</script>
+<script>
+const r33=render;render=function(){r33();if(view!='all'||!window.Android||!Android.viewGoogle)return;const g=$('#app .g.rp');if(!g)return;const j=PH(sel),ids=j=='null'?[]:JSON.parse(j);
+g.insertAdjacentHTML('beforebegin',' <button id="gph">구글 포토에서 그날 사진</button>');$('#gph').onclick=()=>Android.googleDay(sel)};
+window.booting||render();
+</script>
+<script>
+const TOPICS=[['아픈 날',/아프|아팠|아픈|아파|감기|병원|열났|열이 났/,/아프|아파(?!트)|아팠|아픈|열이 ?(나|났|올|있|펄)|열감|열나|고열|미열|감기|기침|콧물|소아과|병원|응급실|장염|독감|수족구|중이염|구토|토했|토를|설사|해열|입원|폐렴|코로나|두드러기|다쳤|다쳐/],
+['여행',/여행|놀러/,/여행|호텔|리조트|펜션|숙소|캠핑|공항|놀러/],['생일',/생일|돌잔치/,/생일|돌잔치|케이크|생신/],['다툰 날',/싸웠|싸운|싸움|다툰|다퉜/,/싸웠|싸우|싸움|다퉜|다툼|말다툼/],['처음 한 일',/처음/,/처음|첫 /]];
+function smart(q){const topics=TOPICS.filter(t=>t[1].test(q));let words=terms(q).filter(w=>!topics.some(t=>t[1].test(w))&&!/^(날|날들|날들을|기억|순간|순간들|관련|보여|찾아|모아|했던|있던|사진|사진들)$/.test(w));
+const hits=[];if(words.length||topics.length)for(const[k,d]of Object.entries(days)){if(!/^\d/.test(k)||!(d.text||d.title))continue;const all=[d.title,d.text,d.line].join('\n');
+if(!words.every(w=>(k+' '+all).includes(w))||!topics.every(t=>t[2].test(all)))continue;
+const parts=all.split(/(?<=[.!?~])\s+|\n+/).filter(x=>x.trim()),has=(x,t)=>t[2].test(x);
+const near=parts.find(x=>words.every(w=>x.includes(w))&&topics.every(t=>has(x,t))),any=near||parts.find(x=>topics.some(t=>has(x,t)))||parts.find(x=>words.some(w=>x.includes(w)))||parts[0]||'';
+hits.push({k,near:!!near,text:any.trim().slice(0,90)})}
+hits.sort((a,b)=>b.near-a.near||b.k.localeCompare(a.k));return{words,topics,label:words.concat(topics.map(t=>t[0])),hits}}
+let H={q:'',label:[],hits:[]};
+function showHits(q){q=q.trim();if(!q){$('#s').placeholder='장소나 단어를 적어주세요';return}H={q,...smart(q)};go('hits');if(semReady()&&semOk())semSearch()}
+function watchHits(){const list=H.hits.slice().sort((a,b)=>a.k.localeCompare(b.k)).flatMap(({k})=>{const d=days[k];if(!d)return[];let p=d.ph.slice(0,4);
+if(!p.length&&window.Android&&Android.photos){const j=PH(k),ids=j=='null'?[]:JSON.parse(j);p=sample(ids,3).map(i=>({u:'/media/'+i+'?s=1280'}))}return p.map(x=>({k,d,p:x}))});
+if(list.length){playFrom='hits';slides(list,H.q)}else $('#hn').textContent='찾은 날짜에 볼 수 있는 사진이 없어요.'}
+const playBefore=play;play=function(q){if(q&&!labelsFor(q))return showHits(q);return playBefore(q)};
+collect=showHits;
+const r34=render;render=function(){r34();if(view!='hits')return;const a=$('#app'),tagged=tags?tagMatch(H.q):{},rows=H.ai?H.hits:H.hits.filter(x=>days[x.k]).concat(Object.keys(tagged).filter(k=>!H.hits.some(x=>x.k==k)).sort().reverse().map(k=>({k,text:'사진에서 찾은 날'}))),n=rows.length;if(!tags)loadTags().then(()=>{if(view=='hits')render()});
+a.innerHTML=semHead()+'<h2>‘'+esc(H.q)+'’</h2><p class="m">'+(H.ai?(n?'AI가 고른 날 '+n+'일':'해당하는 날을 고르지 못했어요.'):n?'‘'+esc(H.label.join(' + '))+'’ 관련 일기 '+n+'일'+(H.hits.some(x=>x.near)?' · 같은 문장에 함께 나온 날이 위에 있어요.':''):'관련 일기를 찾지 못했어요. 이름이나 장소처럼 일기에 적었을 말로 찾아보세요.')+'</p>'+(n?'<p><button class="p" id="hw">사진과 함께 감상하기</button></p><p class="m" id="hn"></p>':'')+
+rows.slice(0,150).map(({k,text})=>dayRow(k,tagged[k],k+'<br><span class="m">'+esc(text)+'</span>')).join('');bindRows(a);const b=$('#hw');if(b)b.onclick=()=>watchDays(rows.map(x=>x.k).sort(),tagged,H.q,'hits');const c=$('#sem');if(c)c.onclick=()=>{try{localStorage.setItem('semOk2','1')}catch(e){}window.semYes=true;semSearch()}};
+window.booting||render();
+</script>
+<script>
+const semReady=()=>!!(window.Android&&Android.aiEmbed&&Android.aiHasKey());
+const semOk=()=>{try{return localStorage.getItem('semOk2')=='1'}catch(e){return !!window.semYes}};
+function semHead(){if(!semReady())return window.Android&&Android.aiEmbed?'<p class="m">설정(⚙)에서 API 키를 넣으면 뜻으로도 검색할 수 있어요.</p>':'';
+if(H.busy)return '<p class="m">⏳ '+esc(H.busy)+'</p>';if(H.err)return '<p class="m">'+esc(H.err)+' <button id="sem">다시 시도</button></p>';if(H.ai)return '';
+return '<p><button class="p" id="sem">AI로 뜻까지 검색하기</button></p><p class="m">일기 글과, 정리해 둔 장소 이름(동 단위)·사진 태그를 OpenAI로 보내요. 처음 한 번 동의하면 그 뒤에는 검색할 때마다 자동으로 해요.</p>'}
+const waits={};let waitNo=0;
+function ask(send){return new Promise((ok,no)=>{const id=String(++waitNo);waits[id]={ok,no};send(id)})}
+function aiVec(id,ok,t){const w=waits[id];delete waits[id];if(w)ok?w.ok(JSON.parse(t)):w.no(t)}
+const aiPickDone=(id,ok,t)=>{const w=waits[id];delete waits[id];if(w)ok?w.ok(t):w.no(t)};
+let vdb;const openVec=()=>vdb||(vdb=new Promise((ok,no)=>{const r=indexedDB.open('mydaysvec',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no('검색 저장소를 열지 못했어요.')}));
+const vecAll=async()=>{const s=(await openVec()).transaction('v').objectStore('v'),get=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result)),[k,v]=await Promise.all([get(s.getAllKeys()),get(s.getAll())]);return Object.fromEntries(k.map((x,i)=>[x,v[i]]))};
+const vecPut=async(k,v)=>(await openVec()).transaction('v','readwrite').objectStore('v').put(v,k);
+const full=d=>[d.title,d.text,d.line].filter(Boolean).join('\n').trim();
+const sigOf=s=>{let h=0;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return s.length+':'+h};
+const cut=s=>{const out=[];let c='';for(const line of s.split('\n'))for(let i=0;i<line.length;i+=600){const part=line.slice(i,i+600);if(c&&c.length+part.length>600){out.push(c);c=''}c+=(c?'\n':'')+part}if(c)out.push(c);return out};
+let indexing=Promise.resolve();
+function buildIndex(say){const run=async()=>{const have=await vecAll(),todo=[];for(const[k,d]of Object.entries(days)){if(!/^\d{4}-/.test(k))continue;const s=full(d);if(s&&(!have[k]||have[k].sig!=sigOf(s)))todo.push({k,sig:sigOf(s),parts:cut(s),v:[]})}
+const flat=todo.flatMap(t=>t.parts.map(p=>({t,p})));for(let i=0;i<flat.length;i+=64){say('처음 검색 준비 중… '+Math.round(i/flat.length*100)+'%');const part=flat.slice(i,i+64),v=await ask(id=>Android.aiEmbed(id,JSON.stringify(part.map(x=>x.t.k.slice(0,4)+'년 일기\n'+x.p))));
+for(let j=0;j<part.length;j++){const t=part[j].t;t.v.push(v[j]);if(t.v.length==t.parts.length){have[t.k]={sig:t.sig,v:t.v};await vecPut(t.k,have[t.k])}}}return have};return indexing=indexing.catch(()=>{}).then(run)}
+async function semSearch(){const me=H;if(me.busy)return;const say=t=>{if(H!==me)return;me.busy=t;if(view=='hits')render()};me.err='';try{say('뜻으로 찾는 중…');
+const have=await buildIndex(say);say('뜻으로 찾는 중…');const[qv]=await ask(id=>Android.aiEmbed(id,JSON.stringify([me.q])));
+const ranked=Object.entries(have).filter(([k])=>days[k]&&full(days[k])).map(([k,x])=>{const sc=x.v.map(v=>v.reduce((s,n,i)=>s+n*qv[i],0)),best=sc.indexOf(Math.max(...sc));return{k,s:sc[best],part:cut(full(days[k]))[best]||''}}).sort((a,b)=>b.s-a.s);
+const words=new Set(me.hits.slice(0,30).map(x=>x.k)),cand=ranked.filter((x,i)=>words.has(x.k)||i<60).slice(0,70);
+try{await loadTags()}catch(e){}const log=visitLog(me.q);let found=[];me.answer='';if(cand.length||log.length){say('AI가 일기와 사진 기록을 읽는 중…');const t=await ask(id=>Android.aiPick(id,'오늘: '+TODAY+'\n질문: '+me.q+'\n\n[일기]\n'+cand.map(x=>'### '+x.k+'\n'+x.part).join('\n\n')+'\n\n[방문 기록]\n'+log.map(x=>x.k+': '+x.line).join('\n')));
+me.answer=(t.match(/^\s*답\s*[|:]\s*(.+)/m)||[])[1]||'';const ok=new Set(cand.map(x=>x.k).concat(log.map(x=>x.k)));for(const m of t.matchAll(/(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)/g))if(ok.delete(m[1]))found.push({k:m[1],text:m[2].trim()})}
+me.hits=found;me.ai=true}catch(e){me.err=typeof e=='string'?e:'검색하지 못했어요.'}me.busy='';if(H===me&&view=='hits')render()}
+</script>
+<script>
+let PC={q:'',res:null,busy:'',err:'',stop:false,run:false},tags=null,tdb;
+const openTags=()=>tdb||(tdb=new Promise((ok,no)=>{const r=indexedDB.open('mydaystags',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>ok(r.result);r.onerror=()=>no('태그 저장소를 열지 못했어요.')}));
+async function loadTags(){if(tags)return tags;const s=(await openTags()).transaction('t').objectStore('t'),get=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result)),[k,v]=await Promise.all([get(s.getAllKeys()),get(s.getAll())]);return tags=tags||Object.fromEntries(k.map((x,i)=>[x,v[i]]))}
+const putTag=async(k,v)=>{tags[k]=v;(await openTags()).transaction('t','readwrite').objectStore('t').put(v,k)};
+const reps=()=>{if(!window.Android||!Android.tagShots)return null;const j=Android.tagShots();return j=='null'?null:JSON.parse(j)};
+const spent=()=>{try{return +localStorage.getItem('tagWon')||0}catch(e){return 0}};
+const addSpent=(i,o)=>{try{localStorage.setItem('tagWon',spent()+(i*.1+o*.5)/1e6*1450)}catch(e){}};
+const paint=()=>{tagBar();if(view=='pics')render()};
+function tagBar(){let b=$('#tagbar');const t=view=='pics'?'':PC.busy||PC.note;if(!t){if(b)b.remove();return}
+if(!b){document.body.insertAdjacentHTML('beforeend','<button id="tagbar" style="position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:900;font-size:12px;padding:5px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 8px #0003"></button>');b=$('#tagbar');b.onclick=()=>go('pics')}b.textContent=t}
+const aiTagDone=(id,ok,t)=>{const w=waits[id];delete waits[id];if(w)ok?w.ok(t):w.no(t)};
+async function tagAll(){if(PC.run)return;const all=reps();if(!all)return;await loadTags();const todo=all.filter(([id])=>!tags[id]).reverse();
+if(!todo.length||!confirm('대표 사진 '+todo.length+'장을 작게 줄여 OpenAI로 보내요.\n예상 요금: 약 '+Math.max(1,Math.ceil(todo.length*.1))+'원\n앱을 켜 둔 동안 진행돼요. 시작할까요?'))return;
+PC.run=true;PC.stop=false;PC.err='';PC.note='';PC.all=all;let done=0,fails=0;
+for(let i=0;i<todo.length&&!PC.stop;){PC.busy='사진 정리 중… '+done+' / '+todo.length;paint();const part=todo.slice(i,i+8);
+try{const t=await ask(id=>Android.aiTag(id,JSON.stringify(part.map(x=>String(x[0])))));
+const u=t.match(/#(\d+),(\d+)\s*$/);if(u)addSpent(+u[1],+u[2]);const got={};for(const m of t.matchAll(/(\d+)\s*\|\s*([^\n]+)/g))got[m[1]]=m[2].trim();
+if(!Object.keys(got).length)throw'AI가 태그를 만들지 못했어요.';for(const[id,d]of part)if(got[id])await putTag(id,{d,t:got[id]});done+=part.length;i+=8;fails=0}
+catch(e){const why=typeof e=='string'?e:'정리하지 못했어요.';if(++fails>=(/키|잔액/.test(why)?2:4)){PC.err=why;break}
+PC.busy='잠시 후 다시 시도해요… '+done+' / '+todo.length;paint();await new Promise(r=>setTimeout(r,fails*(window.tagWait||5000)))}}
+PC.run=false;PC.busy='';PC.all=null;PC.note=PC.err?'사진 정리가 멈췄어요':PC.stop?'사진 정리를 멈췄어요':'✓ 사진 정리를 마쳤어요';paint();setTimeout(()=>{PC.note='';paint()},8000)}
+const SAME=[['수영','수영장','풀장','워터파크','물놀이','튜브'],['바다','해변','바닷가','해수욕','모래사장'],['눈','눈사람','눈썰매','스키','썰매'],['놀이공원','놀이기구','회전목마','테마파크'],['동물원','아쿠아리움','수족관'],['캠핑','텐트','캠핑장'],['생일','케이크'],['산','등산','계곡','숲'],['꽃','벚꽃','꽃밭'],['키즈카페','볼풀','실내놀이터']];
+function picWords(q){return terms(q.replace(/사진(으로|들)?/g,' ')).filter(w=>!/^(과거|과거에|예전|예전에|그때|날|날들|갔던|갔었던|간|했던|하던|찾아|찾아줘|찾아줄래|보여|보여줘|정리|정리해|정리해줘|나열|나열해줘|기억)$/.test(w)).map(w=>w.replace(/(에서|에|을|를)$/,'')||w)}
+async function findDiary(){const q=$('#aq').value.trim();if(!q)return;try{await loadTags()}catch(e){tags=tags||{}}
+const f=smart(q),words=picWords(q),groups=words.map(w=>SAME.find(g=>g.some(x=>w==x||(x.length>1&&w.includes(x))))||[w]),tagged={},found=new Set(f.hits.map(x=>x.k));
+const hit=(t,g)=>t.split(/\s*,\s*/).some(x=>g.some(w=>w.length>1?x.includes(w):x==w));
+if(groups.length){const by={};for(const[id,x]of Object.entries(tags))(by[x.d]=by[x.d]||[]).push([id,x.t]);
+for(const[d,l]of Object.entries(by))if(groups.every(g=>l.some(([,t])=>hit(t,g)))){tagged[d]=l.filter(([,t])=>groups.some(g=>hit(t,g))).map(x=>x[0]);found.add(d)}
+for(const[k,d]of Object.entries(days)){if(!/^\d{4}-/.test(k))continue;const s=[d.title,d.text,d.line].filter(Boolean).join(' ');if(s&&groups.every(g=>g.some(w=>w.length>1&&s.includes(w))))found.add(k)}}
+Q={q,terms:f.label.length?f.label:words,hits:[...found].sort(),tagged,ans:'',err:'',busy:false,id:Q.id+1};render()}
+const shotIds=k=>{if(!window.Android||!Android.photos)return[];const j=PH(k);return j=='null'?[]:JSON.parse(j)};
+function dayRow(k,ids,body){const d=days[k],c=ids&&ids.length?{u:'/media/'+ids[0]+'?s=256'}:d&&d.ph&&d.ph.length?cover(d):(i=>i?{u:'/media/'+i+'?s=256'}:null)(shotIds(k)[0]);
+return '<div class="card" data-k="'+k+'" role="button">'+(c?'<span class="ph" data-all="'+k+'" role="button" aria-label="'+k+' 사진 모두 보기" style="'+bg(c)+'">'+(c.u?'':c.e)+'</span>':'')+'<span>'+body+'</span></div>'}
+function openAll(k){picks=new Set();go('all',k)}
+function bindRows(a){a.querySelectorAll('.card[data-k]').forEach(el=>el.onclick=e=>{const k=el.dataset.k,d=days[k];if(e.target.dataset.all||!(d&&(d.text||d.title)))openAll(k);else go('full',k)})}
+function watchDays(keys,tagged,q,from){const list=keys.flatMap(k=>{const d=days[k];let p=(tagged[k]||[]).slice(0,4).map(i=>({u:'/media/'+i+'?s=1280'}));if(!p.length)p=sample(shotIds(k),3).map(i=>({u:'/media/'+i+'?s=1280'}));if(!p.length&&d)p=d.ph.slice(0,3);return p.map(v=>({k,d,p:v}))});if(list.length){playFrom=from;slides(list,q)}}
+let playFrom='';const back2=back;back=function(){if(view=='play'&&playFrom&&!closeViewer()){const v=playFrom;playFrom='';go0(v,sel);return true}return back2()};
+const go4=go;go=function(v,k){if(v=='mo')playFrom='';go4(v,k)};
+const r35=render;render=function(){r35();const a=$('#app');
+if(view=='hits'&&window.Android&&Android.tagShots&&!$('#topics')){const q=a.querySelector('h2');if(q)q.insertAdjacentHTML('beforebegin','<p style="text-align:right;margin:0"><button id="topics" onclick="go(\'pics\')">📷 사진 정리 (AI)</button></p>')}
+tagBar();if(view!='pics')return;const all=PC.all||reps(),have=tags||{};if(!tags)loadTags().then(paint);
+const years={};for(const[id,d]of all||[]){const y=d.slice(0,4),e=years[y]=years[y]||[0,0];e[0]++;if(have[id])e[1]++}
+a.innerHTML='<h2>사진 정리 (AI)</h2><p class="m">정리해 두면 ‘사진 찾기’에서 사진 내용으로도 찾아져요. 날마다 대표 사진 몇 장만 골라 태그를 붙여요. 한 번 정리한 사진은 다시 요금이 들지 않아요.</p>'+
+(!all?'<p><button onclick="Android.askPhotos()">사진 보기 허용</button></p>':!Android.aiHasKey()?'<p class="m">설정(⚙)에서 API 키를 먼저 넣어주세요.</p>':'<p class="m">'+(PC.err?esc(PC.err)+'<br>':'')+(PC.busy?'⏳ '+esc(PC.busy)+' <button id="ps">멈추기</button><br>':'')+'지금까지 쓴 요금(추정): 약 '+Math.ceil(spent())+'원</p>'+(left=>'<p>'+(PC.run?'':left?'<button class="p" style="width:100%" id="ta">전체 사진 정리하기 ('+left+'장, 약 '+Math.max(1,Math.ceil(left*.1))+'원)</button>':(all.length?'✓ 모두 정리했어요':'정리할 사진이 없어요'))+'</p>')(all.filter(([id])=>!have[id]).length)+Object.keys(years).sort().reverse().map(y=>{const[n,m]=years[y];return '<p class="m">'+y+'년 · '+m+' / '+n+'장'+(m<n?'':' ✓')+'</p>'}).join(''));
+const s=$('#ps');if(s)s.onclick=()=>{PC.stop=true;s.textContent='이번 묶음까지만…'};
+const ta=$('#ta');if(ta)ta.onclick=tagAll;};
+window.booting||render();
+</script>
+<script>
+function tagMatch(q){const groups=picWords(q).map(w=>SAME.find(g=>g.some(x=>w==x||(x.length>1&&w.includes(x))))||[w]),out={},by={};if(!groups.length||!tags)return out;
+const hit=(t,g)=>t.split(/\s*,\s*/).some(x=>g.some(w=>w.length>1?x.includes(w):x==w));for(const[id,x]of Object.entries(tags))(by[x.d]=by[x.d]||[]).push([id,x.t]);
+for(const[d,l]of Object.entries(by))if(groups.every(g=>l.some(([,t])=>hit(t,g))))out[d]=l.filter(([,t])=>groups.some(g=>hit(t,g))).map(x=>x[0]);return out}
+function aiFind(q){q=q.trim();if(!q){$('#s').placeholder='장소나 단어를 적어주세요';return}H={q,...smart(q)};go('hits');if(semReady()&&semOk())semSearch()}
+const WHEN=/(20\d\d)\s*년(도)?(에)?|재작년|작년|지난해|올해|지난\s*달|이번\s*달|\d{1,2}\s*월(달)?(에)?|\d{1,2}\s*일(?![가-힣])|(봄|여름|가을|겨울(?!왕국))(철)?(에)?|크리스마스|성탄절|어린이\s*날|어버이\s*날|새해\s*첫\s*날|신정/g;
+function diaryFind(q){const c=parseFind(q,TODAY),rest=q.replace(WHEN,' ').trim(),dated=c.years.length||c.months.length||c.days.length||c.md.length;
+const inTime=k=>{const y=+k.slice(0,4),m=+k.slice(5,7),d=+k.slice(8);return(!c.years.length||c.years.includes(y))&&(!c.months.length||c.months.includes(m))&&(!c.days.length||c.days.includes(d))&&(!c.md.length||c.md.includes(k.slice(5)))};
+const s=smart(rest);let list=s.hits.filter(x=>inTime(x.k));
+if(!s.words.length&&!s.topics.length&&dated)list=Object.keys(days).filter(k=>/^\d{4}-/.test(k)&&(days[k].text||days[k].title)&&inTime(k)).sort().reverse().map(k=>({k,text:(days[k].title||days[k].text||'').slice(0,60)}));return list}
+function freeFind(q){q=q.trim();if(!q){$('#s').placeholder='장소나 단어를 적어주세요';return}F={q,res:null,note:'',show:90,all:false};go('find');runFind()}
+const r36=render;render=function(){r36();if(view!='find')return;const a=$('#app');a.querySelector('h2').textContent='일기 모아보기';
+if(!F.q)return;const list=diaryFind(F.q),n=list.length,part=F.all?list:list.slice(0,20);
+a.querySelector('#fq').closest('#app>*').nextElementSibling.insertAdjacentHTML('afterend','<div id="dl"><p>일기 <b>'+n+'일</b></p>'+(n?'<p><button id="dw">사진과 함께 감상하기</button></p>':'')+part.map(({k,text})=>dayRow(k,null,k+'<br><span class="m">'+esc(text)+'</span>')).join('')+(n>part.length?'<p><button id="dm">일기 더 보기 ('+(n-part.length)+'일 남음)</button></p>':'')+'</div>');
+bindRows($('#dl'));const w=$('#dw');if(w)w.onclick=()=>watchDays(list.map(x=>x.k).sort(),{},F.q,'find');const m=$('#dm');if(m)m.onclick=()=>{F.all=true;const y=scrollY;render();scrollTo(0,y)}};
+window.booting||render();
+</script>
+<script>
+let moQ='';document.addEventListener('input',e=>{if(e.target.id=='s'||e.target.id=='fq')moQ=e.target.value});
+const r37=render;render=function(){r37();tagBar();
+if(view=='mo'){const s=$('#s');if(s)s.value=moQ}
+if(view=='hits')moQ=H.q;
+if(view=='find'){if(F.q)moQ=F.q;const q=$('#fq');if(q&&!$('#fai'))q.nextElementSibling.insertAdjacentHTML('beforeend',' <button id="fai">AI검색</button>');const b=$('#fai');if(b)b.onclick=()=>{const v=$('#fq').value.trim();if(v){moQ=v;aiFind(v)}}}};
+window.booting||render();
+</script>
+<script src="cal.js"></script><script>window.naverShown=()=>{if(view=='set')render()}</script><script>
+
+// each export is the whole calendar, so it replaces what was there
+async function readICS(f){if(!f)return;icsMsg='';try{const r=parseICS(await f.text());if(r.events.length){const n=await calSave(r.events);icsMsg='일정 '+n+'개를 검색용으로 저장했어요. 일기에는 넣지 않았어요.'+(r.repeat?' (반복 규칙을 모르는 일정 '+r.repeat+'개는 첫 날짜만 넣었어요)':'')}else icsMsg=r.found?'가져올 수 있는 일정이 없어요.':'캘린더 백업(.ics) 파일이 아니에요. 압축 파일(zip)이면 먼저 압축을 풀어주세요.'}catch(e){icsMsg='파일을 읽지 못했어요.'}render()}
+function calRow(){const box=$('#icsbox');if(!box||!cal)return;const k=Object.keys(cal).sort();
+box.querySelector('.st').textContent=k.length?'저장된 일정: '+k.length+'일 ('+k[0]+' ~ '+k[k.length-1]+')':'저장된 일정이 없어요.';const x=$('#icsx');if(x)x.hidden=!k.length}
+const r38=render;render=function(){r38();if(view!='set')return;const live=naverOn(),can=window.Android&&Android.naverSetup;
+let when=0;try{when=+localStorage.naverAt||0}catch(e){}
+$('#app').insertAdjacentHTML('beforeend','<div id="icsbox" style="margin-top:12px"><h2>네이버 캘린더 (검색용)</h2><p class="m">일기와 섞지 않고 AI검색할 때만 참고해요. 관련 일정은 OpenAI로 전송돼요.</p>'
++(live?'<p class="m">✅ 연결됨. 검색할 때 새 일정을 읽어 와요.'+(when?' 마지막으로 읽은 때: '+new Date(when).toLocaleString('ko-KR'):'')+'</p><p><button id="nvs">지금 읽기</button> <button id="nvx">연결 끊기</button></p>'
+:(can?'<p><button id="nvc">네이버 캘린더 연결</button></p><p class="m">네이버에서 2단계 인증을 켜고 \'애플리케이션 비밀번호\'를 만들어 넣어요.</p>':'')+'<p><button id="icsb">파일(ics)로 불러오기</button> <button id="icsx" hidden>지우기</button></p><input id="icsf" type="file" hidden>')
++'<p class="m st"></p><p class="m">'+esc(icsMsg)+'</p></div>');
+if(window.Android&&Android.pinWidget)$('#icsbox').insertAdjacentHTML('beforeend','<p><button id="wdg">홈 화면에 일정 검색 위젯 추가</button></p>');if($('#wdg'))$('#wdg').onclick=()=>Android.pinWidget();
+if(live){$('#nvs').onclick=()=>{icsMsg='네이버에서 일정을 읽는 중…';naverSync(true);render()};$('#nvx').onclick=async()=>{if(confirm('연결을 끊고 앱에 저장한 일정을 지울까요? (네이버 캘린더와 일기는 그대로예요)')){Android.naverClear();try{delete localStorage.naverAt}catch(e){}naverAt=0;naverErr='';icsMsg='';await calPut({});render()}}}
+else{if(can)$('#nvc').onclick=()=>Android.naverSetup();$('#icsb').onclick=()=>$('#icsf').click();$('#icsf').onchange=e=>readICS(e.target.files[0]);$('#icsx').onclick=async()=>{if(confirm('검색용으로 저장한 캘린더 일정을 지울까요? (네이버 캘린더와 일기는 그대로예요)')){await calPut({});icsMsg='';render()}}}
+if(cal)calRow();else calGet().then(calRow,()=>{})};
+</script>
+<style>#app .past{margin-top:44px!important;padding-top:18px;border-top:1px solid #8884}.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style><script>
+let shown={k:'',i:0};
+function holdDelete(b){let t,x,y,held=false;b.classList.add('hold');const stop=()=>clearTimeout(t);
+const open=()=>{stop();held=true;if($('#del'))return;b.insertAdjacentHTML('afterend',' <button id="del" style="color:#c0392b">이 일기 삭제</button>');delAsk='';$('#del').onclick=removeDiary};
+b.addEventListener('pointerdown',e=>{held=false;x=e.clientX;y=e.clientY;stop();t=setTimeout(open,500)});['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,stop));
+b.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()});b.addEventListener('contextmenu',e=>{e.preventDefault();open()});
+const click=b.onclick;b.onclick=e=>{if(held){held=false;e.preventDefault();return}return click&&click.call(b,e)}}
+const r39=render;render=function(){r39();const d=days[sel],a=$('#app');if(!d||(view!='full'&&view!='cal'))return;
+if(d.text||d.title)[...a.querySelectorAll('button')].filter(b=>/^일기 (수정|보기)$/.test(b.textContent.trim())).forEach(holdDelete);
+if(view!='full'||!d.ph.length)return;const big=a.querySelector('.ph.big'),row=a.querySelector('.g.th');if(!big||!row)return;
+if(shown.k!=sel||shown.i>=d.ph.length)shown={k:sel,i:d.ph[d.cover||0]?d.cover||0:0};
+const small=[...row.children],show=()=>{const p=d.ph[shown.i];big.setAttribute('style',bg(p));if(!p.u)big.firstChild&&big.firstChild.nodeType==3&&(big.firstChild.textContent=p.e);small.forEach((e,i)=>e.style.outline=i==shown.i?'3px solid var(--acc)':'')};
+small.forEach((e,i)=>e.onclick=()=>{shown.i=i;show()});
+big.onclick=()=>{const l=mine(d),at=l.findIndex(x=>x.cover==shown.i);if(at>=0)viewer(l,at,sel)};show()};
+window.booting||render();
+</script>
+<style>.tophd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.tophd>b{font-size:17px;white-space:nowrap}
+.tophd .g.two{display:flex;gap:6px;margin:0;align-items:center}.tophd .two .box{height:34px;min-width:0;width:auto;margin:0;padding:2px 8px;border-radius:10px;flex-direction:column;gap:0;line-height:1.1}
+.tophd .two button.box{order:2;font-size:12px}.tophd .two div.box{background:none;border:0;padding:0 2px}.tophd .two div.box span{font-size:8px;opacity:.6}
+.editrow{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.editrow button{font-size:12px;padding:6px 10px}</style><script>
+const r40=render;render=function(){r40();if(view!='full')return;const a=$('#app'),two=a.querySelector('.g.two'),h1=a.querySelector('h1');if(!two||!h1||a.querySelector('.tophd'))return;const d=days[sel]||{ph:[]};
+const date=h1.nextElementSibling;if(date&&date.tagName=='P'&&date.textContent==sel)date.remove();
+const top=document.createElement('div');top.className='tophd';top.innerHTML='<b>'+sel+' '+new Date(sel+'T00:00').toLocaleDateString('ko-KR',{weekday:'long'})+'</b>';top.appendChild(two);a.prepend(top);
+const map=two.querySelector('button.box');if(map){map.textContent='🗺️ 경로';map.setAttribute('aria-label','이동 경로 보기')}
+const day=$('#fg');if(!d.title&&(d.text||d.ph.length))h1.remove();else if(day)day.after(h1);else top.after(h1);
+const edit=a.querySelector('button[onclick="go(\'edit\')"]');if(edit){const row=document.createElement('div');row.className='editrow';edit.before(row);row.appendChild(edit)}};
+window.booting||render();
+</script>
+<style>#half h2.dayhd{display:flex;align-items:center;justify-content:space-between;gap:8px}#half h2.dayhd button{font-size:18px;line-height:1;padding:4px 12px;font-family:sans-serif}
+#half button.sm{font-size:12px;padding:5px 10px}.past .card.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.delrow{display:flex;justify-content:flex-end;margin:4px 0 8px}.delrow button{color:#c0392b;font-size:13px}</style><script>
+function forgetDiary(k){const id='y'+k.slice(0,4),x=days[id];if(x&&x.items){const items={},months={...x.months};for(const mm in x.items){items[mm]=x.items[mm].filter(v=>v.k!=k);if(items[mm].length!=x.items[mm].length)months[mm]=items[mm].map(v=>v.t).join(', ')}days[id]={...x,items,months};save(id)}
+delete days[k];if(db)db.transaction('d','readwrite').objectStore('d').delete(k)}
+function dropDiary(k){forgetDiary(k);const y=scrollY;render();scrollTo(0,y)}
+function delRow(after,k,twice){document.querySelectorAll('.delrow').forEach(x=>x.remove());const row=document.createElement('div');row.className='delrow';const b=document.createElement('button');b.textContent='이 일기 삭제';row.appendChild(b);after.after(row);
+let armed=!twice;b.onclick=()=>{if(armed){dropDiary(k);return}armed=true;b.textContent='한 번 더 누르면 지워요 (사진 원본은 남아요)'}}
+function holdCard(el,key){const k=typeof key=='string'?key:((el.getAttribute('onclick')||'').match(/\d{4}-\d\d-\d\d/)||[])[0];if(!k)return;let t,x,y,held=false;el.classList.add('hold');const stop=()=>clearTimeout(t),open=()=>{stop();held=true;delRow(el,k,true)};
+el.addEventListener('pointerdown',e=>{held=false;x=e.clientX;y=e.clientY;stop();t=setTimeout(open,500)});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,stop));
+el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()});el.addEventListener('contextmenu',e=>{e.preventDefault();open()});
+const click=el.onclick;el.onclick=e=>{if(held){held=false;e.preventDefault();return}return click&&click.call(el,e)}}
+const r41=render;render=function(){r41();if(view!='cal'&&view!='full')return;document.querySelectorAll('#app .past .card').forEach(holdCard);if(view!='cal')return;
+document.querySelectorAll('#half button').forEach(b=>{if(/^(일기 보기|그날 사진|일기 쓰기( · \d+장)?)$/.test(b.textContent.trim()))b.classList.add('sm')});
+const hd=$('#half h2'),d=days[sel];if(!hd||!d||!(d.text||d.title||(d.ph&&d.ph.length))||$('#dots'))return;
+hd.classList.add('dayhd');const k=sel,m=document.createElement('button');m.id='dots';m.textContent='⋯';m.setAttribute('aria-label','일기 삭제 메뉴');hd.appendChild(m);
+m.onclick=()=>{const open=hd.nextElementSibling&&hd.nextElementSibling.classList.contains('delrow');if(open)hd.nextElementSibling.remove();else delRow(hd,k,false)}};
+window.booting||render();
+</script>
+<script>
+const shortAddr=a=>a.replace(/^대한민국\s*/,'').split(/\s+/).filter(t=>!/\d/.test(t)||/동\d가$/.test(t)).slice(0,4).join(' ');
+const dayPlaces=v=>[...new Set(v.split(' | ').map(shortAddr).filter(Boolean))].join(', ');
+function inDates(q){const c=parseFind(q,TODAY);return k=>{const y=+k.slice(0,4),m=+k.slice(5,7),d=+k.slice(8);return(!c.years.length||c.years.includes(y))&&(!c.months.length||c.months.includes(m))&&(!c.days.length||c.days.includes(d))&&(!c.md.length||c.md.includes(k.slice(5)))}}
+const placeMap=()=>window.Android&&Android.places?placeInfo().map:{};
+function visitLog(q){const p=placeMap(),t={};for(const x of Object.values(tags||{})){const s=t[x.d]=t[x.d]||new Set();x.t.split(/\s*,\s*/).forEach(w=>w&&s.add(w))}
+const words=picWords(q),ok=inDates(q),all=[...new Set(Object.keys(p).concat(Object.keys(t)))].filter(ok).map(k=>{const line=[p[k]?dayPlaces(p[k]):'',t[k]?'태그 '+[...t[k]].slice(0,10).join(','):''].filter(Boolean).join(' / ');return{k,line,n:words.filter(w=>line.includes(w)).length}}).filter(x=>x.line);
+return all.sort((a,b)=>b.n-a.n||b.k.localeCompare(a.k)).slice(0,500)}
+const picWords0=picWords;picWords=q=>picWords0(q).flatMap(w=>{const m=w.match(/^(.{2,}?)(동물원|수영장|놀이공원|키즈카페|캠핑장|박물관|해수욕장)(에|을|를)?$/);return m?[m[1],m[2]]:[w]}).filter(w=>!/^(때|때가|언제|언제였지|언제였어|언제야|어디|어디였지|어디야|어딜|내가|우리|우리가|였지|있었지|갔었지|갔지|몇|번|며칠)$/.test(w));
+// free search also looks at the photo tags, together with the place names
+tagMatch=function(q){const words=picWords(q.replace(WHEN,' ')),out={},by={};if(!words.length||!tags)return out;const groups=words.map(w=>SAME.find(g=>g.some(x=>w==x||(x.length>1&&w.includes(x))))||[w]),p=placeMap(),ok=inDates(q);
+const hit=(t,g)=>t.split(/\s*,\s*/).some(x=>g.some(w=>w.length>1?x.includes(w):x==w));for(const[id,x]of Object.entries(tags))(by[x.d]=by[x.d]||[]).push([id,x.t]);
+for(const[d,l]of Object.entries(by))if(ok(d)&&groups.some(g=>l.some(([,t])=>hit(t,g)))&&groups.every(g=>l.some(([,t])=>hit(t,g))||g.some(w=>w.length>1&&(p[d]||'').includes(w))))out[d]=l.filter(([,t])=>groups.some(g=>hit(t,g))).map(x=>x[0]);return out};
+const diaryFind0=diaryFind;let findTags={};diaryFind=q=>{const list=diaryFind0(q);findTags=tags?tagMatch(q):{};const have=new Set(list.map(x=>x.k));return list.concat(Object.keys(findTags).filter(k=>!have.has(k)).sort().reverse().map(k=>({k,text:'사진에서 찾은 날'})))};
+const chat=q=>q.replace(/(^|\s)(예전에?|언제(였지|였어|야)?|때가?|어디(였지|야|였어)?|내가|우리(가)?)(?=[\s?!.]|$)/g,' ');
+const parseFind0=parseFind;parseFind=(q,t)=>parseFind0(chat(q),t);const smart0=smart;smart=q=>smart0(chat(q));
+const r42=render;render=function(){r42();const a=$('#app');
+if(view=='find'){if(!tags)loadTags().then(()=>{if(view=='find'&&document.activeElement!=$('#fq'))render()});const l=$('#dl');if(l){l.querySelector('p').firstChild.textContent='찾은 날 ';l.querySelectorAll('.card[data-k]').forEach(el=>{const ids=findTags[el.dataset.k],ph=el.querySelector('[data-all]');if(ids&&ph)ph.setAttribute('style',bg({u:'/media/'+ids[0]+'?s=256'}))})}}
+if(view!='hits')return;const h2=a.querySelector('h2');
+if(H.ai&&H.answer&&h2&&!$('#aians'))h2.insertAdjacentHTML('afterend','<p id="aians" class="q" style="white-space:pre-wrap">'+esc(H.answer)+'</p>');
+const top=$('#topics');if(top&&window.Android&&Android.startPlaces&&!$('#plc')){const pl=placeInfo(),n=Object.keys(pl.map).length;top.insertAdjacentHTML('beforebegin','<button id="plc">'+(pl.busy?'📍 장소 정리 중 '+pl.done+'/'+pl.total:'📍 장소 정리 ('+n+'일)')+'</button> ');
+$('#plc').onclick=()=>{if($('#plcbox')){$('#plcbox').remove();return}top.parentElement.insertAdjacentHTML('afterend','<div id="plcbox" class="m">‘어디 갔었지?’에 답하려면 사진 위치를 장소 이름으로 바꿔 둬야 해요. 사진의 위치 좌표만 휴대폰의 주소 변환 서비스(Google)로 보내요.<br><button onclick="Android.askPhotos()">사진·위치 권한 확인</button> <button id="plgo">장소 이름 정리 시작</button></div>');
+$('#plgo').onclick=()=>{placeOk('1');Android.startPlaces();$('#plcbox').remove();setTimeout(render,500)}}}};
+window.booting||render();
+</script>
+<style>nav{gap:5px}nav button{padding:8px 7px}
+.mog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;margin-top:10px;align-items:start}
+.mog button{display:block;border:0;background:none;padding:0;text-align:left;white-space:normal;min-width:0;width:100%}
+.mog i{display:block;width:100%;aspect-ratio:1;border-radius:8px;background:var(--c,#9bb) center/cover;font-style:normal}
+.mog span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.4;height:4.2em;margin-top:4px;word-break:break-all}</style><script>
+let MO=null;
+const hasText=k=>!!(days[k]&&(days[k].text||days[k].title));
+// on-device photo label numbers (ML Kit)
+const MO_DULL='273,240,93,135,263,160,190,89,121,234,257,310,324';
+const MO_OUT='353,333,281,337,22,71,80,49,241,284,417,193,298,250,68,409,201,45,13,347,75,398,43,371,377,18,123,367,167,70,304,348,158';
+const MO_JOY='46,386,260,393,421,360,118,74,8,109,146,144,362';
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const n=Math.floor(Math.random()*(i+1));[a[i],a[n]]=[a[n],a[i]]}return a};
+function moPick(){const get=l=>{const j=window.SL?SL(l):window.Android&&Android.shotList?Android.shotList(l):'null';return j=='null'?[]:JSON.parse(j)},item=([id,k])=>({id,k,p:{u:'/media/'+id+'?s=400'}});
+const all=get('');let dull=new Set(),out=new Set(),joy=new Set();
+if(all.length){dull=new Set(get(MO_DULL).map(x=>x[0]));out=new Set(get(MO_OUT).map(x=>x[0]));joy=new Set(get(MO_JOY).map(x=>x[0]))}
+// days spent away from the usual neighbourhood, when places have been indexed
+const away=new Set();if(window.Android&&Android.places){const map=placeInfo().map||{},count={},dong=s=>s.split(' | ').filter(Boolean);
+for(const v of Object.values(map))for(const n of new Set(dong(v)))count[n]=(count[n]||0)+1;
+const home=new Set(Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,2).filter(n=>count[n]>=Math.max(3,Object.keys(map).length*.15)));
+if(home.size)for(const[k,v]of Object.entries(map)){const l=dong(v);if(l.length&&l.some(n=>!home.has(n)))away.add(k)}}
+const pools={out:[],joy:[],day:[]},have=new Set();
+for(const x of all){have.add(x[0]);const happy=joy.has(x[0]);if(dull.has(x[0])&&!happy)continue;pools[out.has(x[0])||away.has(x[1])?'out':happy?'joy':'day'].push(item(x))}
+// photos the user put into a diary matter to them
+for(const[k,d]of Object.entries(days))if(/^\d{4}-/.test(k))for(const p of d.ph||[]){const m=p.u&&String(p.u).match(/\/media\/(\d+)/);if(!m||!have.has(+m[1]))pools.joy.push({k,p})}
+const used=new Set(),res=[];const take=(pool,n)=>{const by={};for(const x of pool)(by[x.k]=by[x.k]||[]).push(x);
+for(const k of shuf(Object.keys(by))){if(n<=0||res.length>=12)break;if(used.has(k))continue;used.add(k);res.push(by[k][Math.floor(Math.random()*by[k].length)]);n--}};
+const daily=Math.floor(Math.random()*3);take(pools.out,7);take(pools.joy,12-daily-res.length);take(pools.day,daily);
+take(pools.out,12);take(pools.joy,12);take(pools.day,12);return shuf(res)}
+let MOF={y:TODAY.slice(0,4),m:'',n:10},moY=0;
+function moOpen(k){picks=new Set();go('all',k)}
+function renderMoments(a){if(!MO||!MO.length)MO=moPick();const perm=!MO.length&&window.Android&&Android.shotList&&Android.shotList('')=='null';
+a.innerHTML='<div class="mohd"><h1>감상의 모먼트</h1><button id="mor" aria-label="사진 새로 고침"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v5h-5"/></svg></button></div>'+(perm?'<p><button onclick="Android.askPhotos()">사진 보기 허용</button></p>':'')+
+(MO.length?'<div class="mog">'+MO.map(({k,p})=>'<button data-k="'+k+'" aria-label="'+k+' 사진"><i style="'+bg(p)+'">'+(p.u?'':p.e||'')+'</i></button>').join('')+'</div>':'<p class="m">보여줄 사진이 아직 없어요.</p>')+(memory(TODAY)||'<div class="past"><h2>예전 이맘때에는</h2><p class="m">지난해 이맘때 쓴 일기가 아직 없어요.</p></div>');
+$('#mor').onclick=()=>{MO=null;render();scrollTo(0,0)};a.querySelectorAll('.mog button').forEach(b=>b.onclick=()=>{moY=scrollY;moOpen(b.dataset.k)});
+a.querySelectorAll('.past .card').forEach(c=>{const f=c.onclick;c.onclick=ev=>{moY=scrollY;f.call(c,ev)};holdCard(c,(c.getAttribute('onclick')||'').match(/\d{4}-\d\d-\d\d/)[0])})}
+const TK={busy:'',err:'',log:[]};let notes=null,mdb,srY=0;
+const openMemo=()=>mdb||(mdb=new Promise((ok,no)=>{const r=indexedDB.open('mydaysmemo',1);r.onupgradeneeded=()=>r.result.createObjectStore('n');r.onsuccess=()=>ok(r.result);r.onerror=()=>no('기억 저장소를 열지 못했어요.')}));
+const memoAll=async()=>{if(notes)return notes;const s=(await openMemo()).transaction('n').objectStore('n'),get=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result)),[k,v]=await Promise.all([get(s.getAllKeys()),get(s.getAll())]);return notes=Object.fromEntries(k.map((x,i)=>[x,v[i]]))};
+const memoPut=async(k,v)=>{notes[k]=v;(await openMemo()).transaction('n','readwrite').objectStore('n').put(v,k)};
+const think=(kind,input)=>ask(id=>Android.aiThink(kind,id,input));
+const meGet=()=>{try{return localStorage.getItem('meProfile')||''}catch(e){return window.meText||''}},meSet=v=>{window.meText=v;try{localStorage.setItem('meProfile',v)}catch(e){}};
+const diaryKeys=()=>Object.keys(days).filter(k=>/^\d{4}-/.test(k)&&full(days[k])).sort().reverse();
+function tkShow(){if(view!='srch')return;const y=scrollY;render();scrollTo(0,y)}
+const tkSay=t=>{TK.busy=t;tkShow()};
+// reads only the diaries that are new or changed since last time
+async function learn(){await memoAll();const todo=diaryKeys().filter(k=>!notes[k]||notes[k].sig!=sigOf(full(days[k])));let i=0;
+while(i<todo.length){tkSay('일기를 읽고 기억하는 중… '+i+'/'+todo.length+'일');const part=[];let size=0;
+while(i<todo.length&&part.length<25&&size<12000){const k=todo[i++],s=full(days[k]);part.push({k,sig:sigOf(s),s:s.slice(0,800)});size+=Math.min(s.length,800)}
+const t=await think('memo',part.map(x=>'### '+x.k+'\n'+x.s).join('\n\n'));
+for(const m of t.matchAll(/(\d{4}-\d\d-\d\d)\s*\|\s*(.+)/g)){const x=part.find(v=>v.k==m[1]);if(x)await memoPut(x.k,{sig:x.sig,n:m[2].trim()})}}}
+function noteLines(ok,max){let out='';for(const k of diaryKeys()){if(!ok(k)||!notes[k])continue;const line=k+'|'+notes[k].n+'\n';if(out.length+line.length>max)break;out+=line}return out}
+function consent(){try{if(localStorage.getItem('memOk1')=='1')return true}catch(e){}
+if(!confirm('일기를 읽고 기억하기 위해, 일기 글과 정리해 둔 장소 이름·사진 태그를 OpenAI로 보내요.\n처음 한 번은 전체 일기를 읽고, 그 뒤에는 새로 쓰거나 고친 일기만 읽어요.\nAPI 요금이 나가요. 계속할까요?'))return false;
+try{localStorage.setItem('memOk1','1');localStorage.setItem('semOk2','1')}catch(e){}return true}
+const canThink=()=>!!(window.Android&&Android.aiThink&&Android.aiHasKey());
+const errText=e=>typeof e=='string'?e:'답하지 못했어요. 다시 눌러 주세요.';
+function yearOf(q){const now=+TODAY.slice(0,4),m=q.match(/(?:^|[^\d])((?:20)?\d\d)\s*년(?!\s*(전|동안|째))/);if(m){const y=+m[1];return String(y<100?2000+y:y)}return /재작년/.test(q)?String(now-2):/작년|지난해/.test(q)?String(now-1):/올해|금년/.test(q)?String(now):''}
+// "where did I go" searches are answered on the phone from photo locations, with no AI and no charge
+const calWords=q=>[...new Set(picWords(q.replace(/(20)?\d\d\s*년|재작년|작년|지난해|올해|캘린더|일정/g,' ')).map(w=>w.replace(/(으로|로|에서|에|은|는|이|가|을|를|도)$/,m=>w.length-m.length>1?'':m)))].filter(w=>w.length>1&&!/^(갔|간|가 |했|한 |었|있|언제|어디|어느|그때|때|내가|나는|우리|무슨|뭐|어떤|관련|모든|전부|적|하루|기분|좋|슬|아팠|아프|행복|즐거)/.test(w));
+// calendar days in range, the ones carrying a word of the question first
+const calNear=k=>Math.abs(Date.parse(k)-Date.parse(TODAY));
+async function calFind(q,ok){await Promise.race([naverSync(),new Promise(r=>setTimeout(r,12000))]);let c={};try{c=await calGet()}catch(e){}const words=calWords(q);return Object.entries(c).filter(([k])=>ok(k)).map(([k,a])=>{const text=a.join(' / ');return{k,text,hit:words.filter(w=>text.includes(w)).length}}).sort((a,b)=>b.hit-a.hit||calNear(a.k)-calNear(b.k))}
+const calCard=(k,body)=>days[k]||shotIds(k).length?dayRow(k,null,body):'<div class="card"><span>'+body+'</span></div>';
+async function freePlace(q){const words=placeWords(q);if(!words.length||/슬프|슬펐|슬픈|기쁘|기뻤|기분|행복|즐거|즐겁|속상|화났|걱정|힘들|힘든|아프|아팠|아픈|감기|독감|병원|왜|누구|누가|몇|무슨|어땠|어떤/.test(q))return false;
+try{await loadTags()}catch(e){}const yr=yearOf(q),byDate=inDates(q),ok=k=>yr?k.startsWith(yr):byDate(k),shots=photoDays(words,ok);if(!shots.some(x=>x.text.includes('위치')))return false;
+const found=diaryKeys().filter(ok).filter(k=>words.some(w=>full(days[k]).includes(w))).slice(0,12).map(k=>{const s=full(days[k]).replace(/\s+/g,' '),at=Math.max(0,s.indexOf(words.find(w=>s.includes(w)))-20);return{k,text:s.slice(at,at+60)}}),info=window.Android&&Android.startPlaces?placeInfo():null;
+const cals=(await calFind(q,ok)).filter(x=>x.hit).slice(0,10);
+if(cals.length&&canThink())return false;
+TK.log.unshift({q,free:true,cal:cals,a:'‘'+words.join(', ')+'’(으)로 '+(found.length?'일기와 ':'')+'사진 위치에서 찾았어요.',days:found,shots,google:words.join(' '),placing:info&&info.busy?info.done+'/'+info.total:''});TK.log.length=Math.min(TK.log.length,2);return true}
+// offered in a popup only when a search came up empty, once per visit
+let tidyAsked=false;
+function offerTidy(){const x=TK.log[0];if(tidyAsked||TK.err||view!='srch'||!x||x.days.length||x.shots.length||(x.cal||[]).length||!window.Android||!Android.tagShots)return;tidyAsked=true;
+setTimeout(()=>{if(view=='srch'&&confirm('찾지 못했어요. 사진 내용을 AI로 정리해 두면 더 찾을 수 있어요.\n사진 정리 화면으로 갈까요? (정리할 때 API 요금이 나가요)'))go('pics')},300)}
+async function askMe(q,useAI){q=q.trim();if(TK.busy)return;if(!q){const s=$('#s');if(s)s.placeholder='궁금한 것을 적어주세요';return}moQ=q;TK.err='';
+if(!useAI){fillPlaces();if(await freePlace(q)){moQ='';return tkShow()}}
+if(!canThink()){TK.err='설정(⚙)의 ‘AI 설정’에서 API 키를 넣으면 대답할 수 있어요.';return tkShow()}
+if(!consent())return;if(useAI){fillPlaces();if(TK.log[0]&&TK.log[0].free&&TK.log[0].q==q)TK.log.shift()}
+try{tkSay('기억을 떠올리는 중…');await learn();const have=await buildIndex(tkSay);tkSay('기억을 떠올리는 중…');const[qv]=await ask(id=>Android.aiEmbed(id,JSON.stringify([q])));
+const yr=yearOf(q),byDate=inDates(q),ok=k=>yr?k.startsWith(yr):byDate(k);
+const cand=Object.entries(have).filter(([k])=>days[k]&&full(days[k])&&ok(k)).map(([k,x])=>{const sc=x.v.map(v=>v.reduce((s,n,i)=>s+n*qv[i],0)),best=sc.indexOf(Math.max(...sc));return{k,s:sc[best],part:cut(full(days[k]))[best]||''}}).sort((a,b)=>b.s-a.s).slice(0,30);
+try{await loadTags()}catch(e){}const words=placeWords(q),shots=photoDays(words,ok),log=visitLog(q).filter(x=>ok(x.k)).slice(0,200),memo=noteLines(ok,60000),dated=await calFind(q,ok);let evText='';for(const x of dated){const line=x.k+': '+x.text+'\n';if(evText.length+line.length>30000)break;evText+=line}
+const t=await think('talk','오늘: '+TODAY+'\n질문: '+q+(yr?' ('+yr+'년 자료만 있음)':'')+'\n\n[앞선 대화]\n'+TK.log.slice(0,2).reverse().map(x=>'물음: '+x.q+'\n답: '+x.a).join('\n')+'\n\n[사용자 정리]\n'+meGet()+'\n\n[기억 노트]\n'+memo+'\n[일기 원문]\n'+cand.map(x=>'### '+x.k+'\n'+x.part).join('\n\n')+'\n\n[캘린더 일정] (사용자가 달력에 적어 둔 일정도 일기처럼 근거가 된다. 오늘 이후 날짜는 예정이다)\n'+evText+'\n[방문 기록]\n'+shots.slice(0,30).map(x=>x.k+': '+x.text).concat(log.map(x=>x.k+': '+x.line)).join('\n'));
+const known=new Set(diaryKeys().filter(ok).concat(log.map(x=>x.k),shots.map(x=>x.k),dated.map(x=>x.k))),found=[],say=[];
+for(const line of t.split('\n')){const m=line.match(/^\W*(\d{4}-\d\d-\d\d)(?:\s*~\s*(\d{4}-\d\d-\d\d))?\s*\|\s*(.+)/);if(m){if(known.delete(m[1]))found.push({k:m[1],end:m[2]>m[1]?m[2]:'',text:m[3].trim()})}else if(line.trim())say.push(line.replace(/^\s*답\s*[|:]\s*/,'').trim())}
+const cals=dated.filter(x=>x.hit).slice(0,10),pinfo=window.Android&&Android.startPlaces?placeInfo():null;
+TK.log.unshift({q,a:say.join('\n')||'이 날들을 찾았어요.',days:found,cal:cals,shots,google:words.join(' ')||q,placing:pinfo&&pinfo.busy?pinfo.done+'/'+pinfo.total:''});TK.log.length=Math.min(TK.log.length,2);moQ=''}catch(e){TK.err=errText(e)}tkSay('');offerTidy()}
+async function aboutMe(){if(TK.busy)return;TK.err='';if(!canThink()){TK.err='설정(⚙)의 ‘AI 설정’에서 API 키를 먼저 넣어주세요.';return tkShow()}if(!consent())return;
+try{tkSay('기억을 정리하는 중…');await learn();tkSay('어떤 분인지 정리하는 중…');const memo=noteLines(()=>true,80000);if(!memo)throw'아직 읽을 일기가 없어요.';meSet((await think('me',memo)).trim())}catch(e){TK.err=errText(e)}tkSay('')}
+const placeWords=q=>[...new Set(picWords(q.replace(/(20)?\d\d\s*년|재작년|작년|지난해|올해/g,' ')).map(w=>w.replace(/(으로|로|에서|에|은|는|이|가|을|를|도)$/,m=>w.length-m.length>1?'':m)))].filter(w=>w.length>1&&!/^(갔|간|가 |했|한 |었|있|언제|어디|어느|그때|때|여행|내가|나는|우리|기분|좋|슬|아프|아팠|걸렸|감기|독감|행복|즐거|속상|화났|힘들|무슨|뭐|어떤|관련|모든|전부|적|일이|하루)/.test(w));
+// days whose photo location or photo tags carry a word of the question, without asking the AI
+function photoDays(words,ok){const p=placeMap(),t={};for(const x of Object.values(tags||{}))t[x.d]=(t[x.d]||'')+','+x.t;
+return[...new Set(Object.keys(p).concat(Object.keys(t)))].filter(ok).map(k=>{const hit=words.filter(w=>(p[k]||'').includes(w)||(t[k]||'').includes(w));return{k,hit}}).filter(x=>x.hit.length).sort((a,b)=>b.hit.length-a.hit.length||b.k.localeCompare(a.k)).map(x=>({k:x.k,hit:x.hit,text:'사진의 '+x.hit.map(w=>(p[x.k]||'').includes(w)?'위치':'내용').filter((v,i,l)=>l.indexOf(v)==i).join('·')+'에서 ‘'+x.hit.join(', ')+'’'}))}
+// place names are needed to answer "when did I go to ...": fill them in by itself once allowed
+const placeOk=v=>{try{if(v!=null)localStorage.setItem('placeOk1',v);return localStorage.getItem('placeOk1')}catch(e){return null}};
+// asked once, when a search first needs it; after that the phone finishes it by itself
+function fillPlaces(){if(!window.Android||!Android.startPlaces)return;let v=placeOk();if(v=='0')return;
+if(v!='1'){v=confirm('장소로도 찾을 수 있게, 사진의 위치 좌표를 휴대폰의 주소 변환 서비스(Google)로 보내 장소 이름을 정리해 둘까요?\n한 번 시작하면 백그라운드에서 끝까지 진행해요.')?'1':'0';placeOk(v);if(v=='0')return;Android.askPhotos()}Android.startPlaces()}
+// carry on after the app was closed before finishing, and pick up new days
+setTimeout(()=>{if(placeOk()=='1'&&window.Android&&Android.startPlaces)Android.startPlaces()},3000);
+setInterval(()=>{const b=$('#plc');if(view!='set'||!b)return;const p=placeInfo();b.textContent=p.busy?'📍 장소 정리 중 '+p.done+'/'+p.total:'📍 장소 정리 ('+Object.keys(p.map).length+'일)'},3000);
+// days next to each other (a day without photos in between is allowed) make one trip
+function trips(list){const out=[],day=k=>Date.parse(k)/864e5;for(const x of list.slice().sort((a,b)=>a.k.localeCompare(b.k))){const t=out[out.length-1];
+if(t&&day(x.k)-day(t.days[t.days.length-1])<=2&&x.hit.some(w=>t.words.includes(w))){t.days.push(x.k);for(const w of x.hit)if(!t.words.includes(w))t.words.push(w)}else out.push({days:[x.k],words:x.hit.slice()})}
+return out.reverse()}
+// one card per happening: the answer, diary, calendar and photo records of the same days are put together
+function events(x){const n=k=>Date.parse(k)/864e5,out=[];
+const near=(g,s,e,gap)=>n(s)<=n(g.e)+gap&&n(e)>=n(g.s)-gap;
+const put=(it,gap)=>{let g=out.find(g=>near(g,it.s,it.e,g.ai.length&&it.ai?0:gap));if(!g)out.push(g={s:it.s,e:it.e,set:new Set(),ai:[],diary:[],cal:[],words:[],shots:0});
+if(it.s<g.s)g.s=it.s;if(it.e>g.e)g.e=it.e;it.days.forEach(k=>g.set.add(k));return g};
+if(!x.free)for(const v of x.days)put({s:v.k,e:v.end||v.k,days:[v.k],ai:true},0).ai.push(v.text);
+for(const t of trips(x.shots)){const g=put({s:t.days[0],e:t.days[t.days.length-1],days:t.days},1);g.shots+=t.days.length;for(const w of t.words)if(!g.words.includes(w))g.words.push(w)}
+if(x.free)for(const v of x.days)put({s:v.k,e:v.k,days:[v.k]},1).diary.push(v.text);
+for(const v of x.cal||[])put({s:v.k,e:v.k,days:[v.k]},1).cal.push(v.text);
+return out.map(g=>Object.assign(g,{days:[...g.set].sort()}))}
+function eventCard(x,g,n,i){const range=g.s==g.e?g.s:g.s+' ~ '+g.e,cap=s=>esc(s.length>90?s.slice(0,90)+'…':s),line=s=>'<br><span class="m">'+s+'</span>';
+let body='<b>'+range+'</b>';
+if(g.ai.length){body+=line(esc([...new Set(g.ai)].join(' ')));const from=[g.days.some(k=>days[k]&&(days[k].text||days[k].title))&&'📖 일기',g.cal.length&&'📅 캘린더',g.shots&&'📷 사진'].filter(Boolean);if(from.length)body+=line(from.join(' · '))}
+else{if(g.diary.length)body+=line('📖 '+cap(g.diary[0]));if(g.cal.length)body+=line('📅 '+cap([...new Set(g.cal)].join(' / ')));if(g.shots)body+=line('📷 '+esc(g.words.join(', '))+' · 사진 '+g.shots+'일')}
+const first=g.days.find(k=>shotIds(k).length||(days[k]&&days[k].ph&&days[k].ph.length))||g.days[0];
+return g.days.length>1?'<div class="trip" data-n="'+n+'" data-i="'+i+'">'+dayRow(first,null,body)+'</div>':calCard(first,body)}
+function tripClose(){TK.trip=null;const b=$('#trip');if(b)b.remove()}
+function tripPop(){const old=$('#trip');if(old)old.remove();const x=TK.trip&&TK.log[TK.trip.n],t=x&&events(x)[TK.trip.i];if(!t){TK.trip=null;return}
+const box=document.createElement('div');box.id='trip';box.innerHTML='<div class="sheet" role="dialog" aria-label="날짜별 사진"><div class="th"><b>'+esc(t.words.join(', ')||'관련 날짜')+' · '+t.days.length+'일</b><button id="tx">닫기</button></div>'+
+t.days.map(k=>{const d=days[k],w=new Date(k+'T00:00').toLocaleDateString('ko-KR',{weekday:'short'});return dayRow(k,null,k+' ('+w+')'+(d&&(d.text||d.title)?'<br><span class="m tdy" data-d="'+k+'">📖 일기 보기</span>':''))}).join('')+'</div>';
+$('#app').appendChild(box);box.onclick=e=>{if(e.target==box)tripClose()};$('#tx').onclick=tripClose;
+box.querySelectorAll('.card[data-k]').forEach(c=>c.onclick=e=>{srY=scrollY;if(e.target.classList.contains('tdy'))go('full',c.dataset.k);else openTrip(t,c.dataset.k)})}
+const goT=go;go=function(v,k){if(v!='all'&&v!='full'&&v!='tripv')TK.trip=null;goT(v,k)};
+const backT=back;back=function(){if(view=='srch'&&$('#trip')){tripClose();return true}return backT()};
+function renderSearch(a){const me=meGet();
+a.innerHTML='<h1>검색</h1><input id="s" placeholder="일기 내용에 대해 검색해보세요" value="'+esc(moQ)+'"><p><button class="p" id="sai" style="width:100%"'+(TK.busy?' disabled':'')+'>AI검색</button></p>'+
+(TK.busy?'<p class="m">⏳ '+esc(TK.busy)+'</p>':TK.err?'<p class="m">'+esc(TK.err)+'</p>':'')+
+(TK.log.length?TK.log.map((x,n)=>'<div class="tq">'+esc(x.q)+'</div><div class="ta">'+esc(x.a)+'</div>'+events(x).map((g,i)=>eventCard(x,g,n,i)).join('')+(naverErr&&(x.cal||[]).length?'<p class="m">캘린더를 새로 읽지 못해 이전에 읽은 내용을 썼어요.</p>':'')+
+(x.placing?'<p class="m">장소 이름을 정리하는 중이에요 ('+x.placing+'). 백그라운드에서 계속되니, 끝난 뒤 다시 물으면 더 찾을 수 있어요.</p>':'')+
+(x.free?'<p class="m">휴대폰 안에서 찾아서 API 요금이 들지 않았어요. <button class="useai gp small" data-n="'+n+'">AI에게도 물어보기</button></p>':'')+
+(window.Android&&Android.googleSearch?(x.days.length||x.shots.length||(x.cal||[]).length?'<p style="text-align:right;margin:4px 0"><button class="gp small" data-n="'+n+'">구글 포토에서도 검색</button></p>':'<p class="m">일기와 사진 정보에서는 못 찾았어요.</p><p><button class="gp" data-n="'+n+'" style="width:100%">구글 포토에서 검색하기</button></p>'):'')).join(''):
+'<p class="m">장소는 사진 위치로 무료로 찾고, 나머지는 일기를 읽고 기억해 두었다가 대답해요.<br>예: 올해 내가 슬펐을 때가 언제였지? / 기분 좋았던 날 / 독감에 걸렸었나?</p>')+
+'<div class="me"><h2>AI가 기억하는 나</h2>'+(me?'<p class="mt">'+esc(me)+'</p><p><button id="mem">새로 정리</button> <button id="mex">지우기</button></p>':'<p><button id="mem">나는 어떤 사람일까?</button></p>')+'</div>';
+a.querySelectorAll('.useai').forEach(b=>b.onclick=()=>askMe(TK.log[+b.dataset.n].q,true));$('#sai').onclick=()=>askMe($('#s').value);$('#s').oninput=e=>moQ=e.target.value;$('#s').onkeydown=e=>{if(e.key=='Enter')askMe(e.target.value)};
+bindRows(a);a.querySelectorAll('.gp:not(.useai)').forEach(b=>b.onclick=()=>Android.googleSearch(TK.log[+b.dataset.n].google));a.querySelectorAll('.card[data-k]').forEach(c=>{const f=c.onclick;c.onclick=e=>{srY=scrollY;f(e)}});
+$('#mem').onclick=aboutMe;a.querySelectorAll('.trip').forEach(el=>{const open=()=>{TK.trip={n:+el.dataset.n,i:+el.dataset.i};tripPop()};el.querySelectorAll('.card').forEach(c=>c.onclick=open)});if(TK.trip)tripPop();const x=$('#mex');if(x)x.onclick=()=>{meSet('');tkShow()};
+}
+freeFind=q=>{q=q.trim();if(!q){const s=$('#s');if(s)s.placeholder='장소나 단어를 적어주세요';return}moQ=q;F={q,res:null,note:'',show:90,all:false};go('find')};
+function renderFind(a){const list=F.q?diaryFind0(F.q):[],n=list.length,part=F.all?list:list.slice(0,30);
+a.innerHTML='<h2>일기 모아보기</h2><input id="fq" placeholder="일기에서 찾을 낱말" value="'+esc(F.q)+'"><p><button id="fgo">찾기</button> <button class="p" id="fai">AI검색</button></p><div id="dl"><p>일기 <b>'+n+'일</b></p>'+
+(n?'<p><button id="dw">사진과 함께 감상하기</button></p>':'<p class="m">그 낱말이 적힌 일기가 없어요. 말하듯이 찾으려면 AI검색을 눌러보세요.</p>')+part.map(({k,text})=>dayRow(k,null,k+'<br><span class="m">'+esc(text)+'</span>')).join('')+(n>part.length?'<p><button id="dm">일기 더 보기 ('+(n-part.length)+'일 남음)</button></p>':'')+'</div>';
+const run=()=>{const v=$('#fq').value.trim();if(v){moQ=v;F={q:v,res:null,note:'',show:90,all:false};render()}};$('#fgo').onclick=run;$('#fq').onkeydown=e=>{if(e.key=='Enter')run()};
+$('#fai').onclick=()=>{const v=$('#fq').value.trim();if(v){moQ=v;aiFind(v)}};bindRows($('#dl'));const w=$('#dw');if(w)w.onclick=()=>watchDays(list.map(x=>x.k).sort(),{},F.q,'find');const m=$('#dm');if(m)m.onclick=()=>{F.all=true;const y=scrollY;render();scrollTo(0,y)}}
+const back3=back;back=function(){const from=view,r=back3();if(from!='mo'&&view=='mo'&&moY)scrollTo(0,moY);if(from=='full'&&view=='year'&&sumY)scrollTo(0,sumY);if(from!='srch'&&view=='srch'&&srY)scrollTo(0,srY);return r};
+function tidyRow(a){if(!window.Android||!Android.tagShots)return;const pl=Android.startPlaces?placeInfo():null;
+a.insertAdjacentHTML('beforeend','<h2>검색용 정리</h2><p class="m">사진 내용과 장소를 정리해 두면 검색에서 더 잘 찾아요. 사진 정리(AI)는 API 요금이 나가요.</p><p><button id="topics">📷 사진 정리 (AI)</button> '+(pl?'<button id="plc">'+(pl.busy?'📍 장소 정리 중 '+pl.done+'/'+pl.total:'📍 장소 정리 ('+Object.keys(pl.map).length+'일)')+'</button>':'')+'</p>');
+$('#topics').onclick=()=>go('pics');const p=$('#plc');if(p)p.onclick=()=>{if(confirm('사진의 위치 좌표만 휴대폰의 주소 변환 서비스(Google)로 보내 장소 이름을 정리해요. 시작할까요?')){placeOk('1');Android.askPhotos();Android.startPlaces();setTimeout(render,800)}}}
+function musicRow(a){if(!window.Android||!Android.pickMusic)return;const name=Android.musicName?Android.musicName():'';
+a.insertAdjacentHTML('beforeend','<h2>감상 배경음악</h2><p class="m">'+esc(name||'기본 연주음')+'</p><p><button id="mup">음악 고르기</button>'+(name?' <button id="muc">기본음으로</button>':'')+'</p>');
+$('#mup').onclick=()=>Android.pickMusic();const c=$('#muc');if(c)c.onclick=()=>{Android.clearMusic();setTimeout(render,200)}}
+const r43=render;render=function(){r43();const a=$('#app');if(view=='set'){musicRow(a);tidyRow(a)}if(view=='mo')renderMoments(a);else if(view=='srch')renderSearch(a);else if(view=='find')renderFind(a)};
+window.booting||render();
+</script>
+<style>.mog{gap:6px}.dlhd{display:flex;align-items:center;gap:6px;margin:22px 0 8px}.dlhd h2{margin:0 auto 0 0;font-size:19px;white-space:nowrap}.dlhd select{font-size:13px;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.dli{display:block;width:100%;text-align:left;white-space:normal;margin:0 0 8px;padding:10px 12px}.dli b{display:block;font-size:13px;margin-bottom:3px}.dli span:not(.m){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.5;word-break:break-all}
+#momore{display:block;width:100%;font-size:20px;letter-spacing:3px}</style>
+<style>.mohd{display:flex;align-items:center;justify-content:space-between;gap:8px}.mohd h1{margin:12px 0}#mor{width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}</style>
+<style>.splus{display:inline-block;position:relative;width:1px;height:1em;padding:0;margin:0 -1px 0 0;border:0;background:none;overflow:visible;vertical-align:baseline}.splus span{position:absolute;left:0;top:-7px;padding:7px 7px 7px 3px;font-size:14px;line-height:1.2;font-weight:700;color:var(--acc)}
+.sall{margin-top:3px}.sall>div{display:flex;gap:8px;padding:1px 0;line-height:1.45}.sall b{flex:none;width:2.6em;font-size:13px}.sall span{min-width:0;word-break:break-all}
+.sdel{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px}.sdel span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sdel button{flex:none;color:#c0392b;font-size:13px}</style>
+<style>.fdots{border:0;background:none;padding:2px 8px;font-size:20px;line-height:1;font-family:sans-serif;flex:none}#app h1.fdh{display:flex;align-items:center;justify-content:space-between;gap:8px}#app h1.fdh .fdots{margin-left:auto}</style><script>
+const r44=render;render=function(){r44();if(view!='full')return;const a=$('#app'),d=days[sel];if(!d||!(d.text||d.title||(d.ph&&d.ph.length))||a.querySelector('.fdots'))return;
+const title=a.querySelector('h1'),top=a.querySelector('.tophd'),m=document.createElement('button');m.className='fdots';m.textContent='⋯';m.setAttribute('aria-label','일기 삭제 메뉴');const k=sel;
+if(title){title.classList.add('fdh');title.appendChild(m)}else if(top)top.querySelector('b').after(m);else return;
+const anchor=title||top;m.onclick=()=>{const n=anchor.nextElementSibling;if(n&&n.classList.contains('delrow')){n.remove();return}delRow(anchor,k,false);anchor.nextElementSibling.querySelector('button').onclick=()=>removeFull(k)}};
+function removeFull(k){forgetDiary(k);back()}
+window.booting||render();
+</script>
+<style>.tq{margin:16px 0 6px auto;width:fit-content;max-width:85%;background:var(--acc);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px}.ta{background:var(--card);border-radius:4px 14px 14px 14px;padding:11px 13px;margin-bottom:10px;line-height:1.6;white-space:pre-wrap}
+.me{margin-top:26px;border-top:1px solid var(--line);padding-top:4px}.me h2{font-size:17px}.mt{white-space:pre-wrap;line-height:1.6;background:var(--card);border-radius:12px;padding:11px 13px}</style>
+<style>.gp.small{font-size:12px;padding:5px 10px}</style>
+<style>#trip{position:fixed;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px}#trip .sheet{background:var(--card);border-radius:16px;width:100%;max-width:420px;max-height:72vh;overflow-y:auto;padding:0 12px 10px}
+#trip .th{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 8px;z-index:1}#trip .th button{font-size:13px;padding:5px 10px}</style>
+<style>.rp .num{width:20px;height:20px;line-height:17px;font-size:11px;border-width:1.5px;top:4px;right:4px}.rp .num:not(.on){background:#0003}.rp .num:after{inset:-12px}</style>
+<style>.tvh{position:sticky;top:0;z-index:4;background:var(--bg,#eef2f1);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0}.tvh button{font-size:13px;padding:5px 10px}
+.tvd{scroll-margin-top:52px;min-height:40px;margin-bottom:18px}.tvd h2{font-size:17px;margin:6px 0 2px}.tvd .tvb{display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px}.tvd .tvb button{font-size:12px;padding:4px 9px}
+.tvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.tvg button{padding:0;border:0;background:none;aspect-ratio:1;min-width:0}.tvg img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}</style><script>
+// all days of one trip on one page, starting at the day that was tapped
+let TV=null,tvY=0;
+function openTrip(t,k){TV={days:t.days.slice(),words:t.words.slice()};go('tripv');const s=document.querySelector('.tvd[data-k="'+k+'"]');if(s)s.scrollIntoView();tvY=scrollY}
+function renderTrip(a){const t=TV,first=t.days[0],last=t.days[t.days.length-1],name=t.words.join(', '),all=[];
+const body=t.days.map(k=>{const d=days[k],ids=shotIds(k),n=Math.round((Date.parse(k)-Date.parse(first))/864e5)+1,w=new Date(k+'T00:00').toLocaleDateString('ko-KR',{weekday:'short'});
+return '<section class="tvd" data-k="'+k+'"><h2>'+esc(name)+' '+n+'일차 <span class="m">'+k+' ('+w+')</span></h2><div class="tvb">'+(d&&(d.text||d.title)?'<button data-d="'+k+'">📖 일기 보기</button>':'')+'<button data-a="'+k+'">사진 고르기</button></div>'+
+(ids.length?'<div class="tvg">'+ids.map(id=>{all.push({src:'/media/'+id+'?s=2560',id});return '<button data-i="'+(all.length-1)+'"><img loading="lazy" alt="'+k+' 사진" src="/media/'+id+'?s=400"></button>'}).join('')+'</div>':'<p class="m">볼 수 있는 사진이 없어요.</p>')+'</section>'}).join('');
+a.innerHTML='<div class="tvh"><b>'+esc(name)+' · '+(first==last?first:first+' ~ '+last.slice(5))+'</b><button id="tvx">닫기</button></div>'+body;
+$('#tvx').onclick=()=>back();a.querySelectorAll('.tvg button').forEach(b=>b.onclick=()=>viewer(all,+b.dataset.i));
+a.querySelectorAll('[data-d]').forEach(b=>{if(b.tagName=='BUTTON')b.onclick=()=>{tvY=scrollY;go('full',b.dataset.d)}});a.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{tvY=scrollY;openAll(b.dataset.a)})}
+const rT=render;render=function(){rT();if(view=='tripv'&&TV)renderTrip($('#app'))};
+const backTv=back;back=function(){const from=view,r=backTv();if(from!='tripv'&&view=='tripv')scrollTo(0,tvY);return r};
+</script>
+<style>#ymb{cursor:pointer}#ymb:after{content:" ▾";font-size:14px;color:var(--acc)}
+#ymp{background:var(--card);border-radius:14px;padding:10px;margin:0 0 10px;box-shadow:0 4px 16px #0002}#ymp .yr{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px}#ymp select{font-size:17px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+#ymp .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ymp .ms button{padding:9px 0;font-size:14px}#ymp .ms button.on{background:var(--acc);color:#fff}
+#cl{margin-top:36px;border-top:1px solid #8884;padding-top:6px}#cl .dlhd{margin:8px 0}#clo{font-size:12px;padding:5px 9px}</style><script>
+// under the calendar: the diaries of the month on screen; the title opens a year and month picker
+let ymOpen=false,clKey='',clN=10;
+const clOld=v=>{try{if(v!=null)localStorage.setItem('calOld',v?'1':'');return localStorage.getItem('calOld')=='1'}catch(e){return false}};
+function calPicker(a){const t=a.querySelector('h1');if(!t)return;t.id='ymb';t.setAttribute('role','button');t.setAttribute('aria-expanded',ymOpen);t.onclick=()=>{ymOpen=!ymOpen;render()};if(!ymOpen)return;
+const[y,m]=ym,now=+TODAY.slice(0,4),all=Object.keys(days).filter(k=>/^\d{4}-/.test(k)).map(k=>+k.slice(0,4)),first=Math.min(2000,y,...all),last=Math.max(now+1,y,...all);let opts='';for(let i=last;i>=first;i--)opts+='<option value="'+i+'"'+(i==y?' selected':'')+'>'+i+'년</option>';
+t.parentElement.insertAdjacentHTML('afterend','<div id="ymp"><div class="yr"><select id="ymy" aria-label="연도">'+opts+'</select><button id="ymt">이번 달</button></div><div class="ms">'+[...Array(12)].map((_,i)=>'<button data-m="'+i+'"'+(i==m?' class="on"':'')+'>'+(i+1)+'월</button>').join('')+'</div></div>');
+$('#ymy').onchange=e=>{ym=[+e.target.value,ym[1]];render()};$('#ymt').onclick=()=>{ym=[now,+TODAY.slice(5,7)-1];ymOpen=false;render()};
+a.querySelectorAll('#ymp [data-m]').forEach(b=>b.onclick=()=>{ym=[ym[0],+b.dataset.m];ymOpen=false;render()})}
+function calList(a){const[y,m]=ym,pre=y+'-'+String(m+1).padStart(2,'0'),old=clOld();if(clKey!=pre){clKey=pre;clN=10}
+const list=Object.keys(days).filter(k=>k.startsWith(pre+'-')&&hasText(k)).sort();if(!old)list.reverse();
+a.insertAdjacentHTML('beforeend','<div id="cl"><div class="dlhd"><h2>'+(m+1)+'월 일기 <span class="m">'+list.length+'일</span></h2><button id="clo">'+(old?'1일부터 ↓':'최신순 ↓')+'</button></div>'+
+(list.length?list.slice(0,clN).map(k=>'<button class="dli" data-d="'+k+'"><b>'+k+' <span class="m">'+new Date(k+'T00:00').toLocaleDateString('ko-KR',{weekday:'short'})+'</span></b><span>'+esc([days[k].title,days[k].text].filter(Boolean).join(' · '))+'</span></button>').join(''):'<p class="m">'+y+'년 '+(m+1)+'월에 쓴 일기가 없어요.</p>')+
+(list.length>clN?'<button id="momore" aria-label="일기 더 보기">…</button>':'')+'</div>');
+const keep=()=>{const s=scrollY;render();scrollTo(0,s)};$('#clo').onclick=()=>{clOld(!old);keep()};const more=$('#momore');if(more)more.onclick=()=>{clN+=10;keep()};
+a.querySelectorAll('#cl .dli').forEach(b=>{b.onclick=()=>{calY=scrollY;go('full',b.dataset.d)};holdCard(b,b.dataset.d)})}
+let calY=0;
+const rC=render;render=function(){rC();if(view!='cal'){ymOpen=false;return}const a=$('#app');calPicker(a);calList(a)};
+const backC=back;back=function(){if(view=='cal'&&ymOpen){ymOpen=false;render();return true}const from=view,r=backC();if(from=='full'&&view=='cal'&&calY){scrollTo(0,calY);calY=0}return r};
+window.booting||render();
+</script>
+<style>#near{margin-top:44px;padding-top:6px;border-top:1px solid #8884}#near h2{font-size:18px}</style><script>
+// under a diary: the closest diaries before and after it
+function nearList(a){const keys=Object.keys(days).filter(k=>/^\d{4}-/.test(k)&&k!=sel&&hasText(k)).sort(),before=keys.filter(k=>k<sel),after=keys.filter(k=>k>sel),far=k=>Math.abs(Date.parse(k)-Date.parse(sel));
+const pick=[before.pop(),after.shift()].filter(Boolean),third=[before.pop(),after.shift()].filter(Boolean).sort((x,y)=>far(x)-far(y))[0];if(third)pick.push(third);if(!pick.length)return;
+a.insertAdjacentHTML('beforeend','<div id="near"><h2>앞뒤 날짜의 일기</h2>'+pick.sort().map(k=>'<button class="dli" data-d="'+k+'"><b>'+k+' <span class="m">'+new Date(k+'T00:00').toLocaleDateString('ko-KR',{weekday:'short'})+(k<sel?' · 이전':' · 다음')+'</span></b><span>'+esc([days[k].title,days[k].text].filter(Boolean).join(' · '))+'</span></button>').join('')+'</div>');
+a.querySelectorAll('#near .dli').forEach(b=>{b.onclick=()=>{stack.push(['full',sel]);go('full',b.dataset.d)};holdCard(b,b.dataset.d)})}
+const rN2=render;render=function(){rN2();if(view=='full')nearList($('#app'))};
+window.booting||render();
+</script>
+</body></html>
+<script src="more.js"></script>
+<script src="place.js"></script>
+<script src="look.js"></script>
+<script src="ui.js"></script>
+<script src="read.js"></script>
